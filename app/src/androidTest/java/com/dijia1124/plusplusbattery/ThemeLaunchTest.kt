@@ -15,6 +15,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.concurrent.atomic.AtomicReference
 
 @RunWith(AndroidJUnit4::class)
 class ThemeLaunchTest {
@@ -88,15 +89,24 @@ class ThemeLaunchTest {
 
     private fun awaitTheme(scenario: ActivityScenario<MainActivity>, follow: Boolean, dark: Boolean? = null) {
         val deadline = android.os.SystemClock.uptimeMillis() + 10_000
+        val drawnActivity = AtomicReference<MainActivity>()
+        var observedActivity: MainActivity? = null
         var matches = false
         while (!matches && android.os.SystemClock.uptimeMillis() < deadline) {
             instrumentation.waitForIdleSync()
             scenario.onActivity { activity ->
+                if (observedActivity !== activity) {
+                    observedActivity = activity
+                    activity.window.decorView.apply {
+                        viewTreeObserver.registerFrameCommitCallback { drawnActivity.set(activity) }
+                        invalidate()
+                    }
+                }
                 val theme = app.themeState.value
                 matches = theme.isInitialized && theme.preferences.followSystem == follow &&
                     (dark == null || theme.useDarkTheme == dark) &&
                     activity.resources.configuration.isDark() == theme.useDarkTheme &&
-                    activity.window.decorView.isLaidOut
+                    drawnActivity.get() === activity
             }
             if (!matches) android.os.SystemClock.sleep(50)
         }

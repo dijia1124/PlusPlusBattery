@@ -155,20 +155,30 @@ class ThemeControllerTest {
             ApplicationNightMode.FOLLOW_SYSTEM), modes)
     }
 
-    @Test
-    fun `startup remains uninitialized until preferences arrive`() = runTest {
+    @ParameterizedTest
+    @ValueSource(booleans = [true, false])
+    fun `delayed preferences initialize the selected theme before configuration changes`(dark: Boolean) = runTest {
         val preferences = MutableSharedFlow<ThemePreferences>()
         val modes = mutableListOf<ApplicationNightMode>()
-        val controller = ThemeController(true, modes::add)
+        val controller = ThemeController(!dark, modes::add)
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
             controller.observe(preferences, { throw it })
         }
+        advanceTimeBy(2_500)
+        runCurrent()
         assertFalse(controller.state.value.isInitialized)
         assertTrue(modes.isEmpty())
-        preferences.emit(ThemePreferences(followSystem = false, darkMode = false))
+        preferences.emit(ThemePreferences(followSystem = false, darkMode = dark))
         assertTrue(controller.state.value.isInitialized)
-        assertFalse(controller.state.value.useDarkTheme)
-        assertEquals(listOf(ApplicationNightMode.LIGHT), modes)
+        assertEquals(dark, controller.state.value.useDarkTheme)
+        // A pending platform transition must not replace the saved manual appearance.
+        controller.onConfigurationChanged(!dark)
+        assertEquals(dark, controller.state.value.useDarkTheme)
+        controller.onConfigurationChanged(dark)
+        advanceTimeBy(1_000)
+        runCurrent()
+        assertEquals(dark, controller.state.value.useDarkTheme)
+        assertEquals(listOf(if (dark) ApplicationNightMode.DARK else ApplicationNightMode.LIGHT), modes)
     }
 
     @Test
