@@ -4,9 +4,12 @@ import com.dijia1124.plusplusbattery.data.model.ThemePreferences
 import com.dijia1124.plusplusbattery.ui.theme.ApplicationNightMode
 import com.dijia1124.plusplusbattery.ui.theme.ThemeController
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
@@ -18,10 +21,88 @@ import org.junit.jupiter.params.provider.ValueSource
 import java.io.IOException
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ThemeControllerTest {
+    @Test
+    fun `transient read failure retries and keeps observing later updates`() = runTest {
+        val failure = IOException("temporary read failure")
+        val failures = mutableListOf<Throwable>()
+        val modes = mutableListOf<ApplicationNightMode>()
+        val preferences = MutableStateFlow(ThemePreferences(followSystem = false, darkMode = true))
+        var attempts = 0
+        val controller = ThemeController(false, modes::add)
+        val observer = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            controller.observe(flow {
+                if (++attempts == 1) throw failure
+                emitAll(preferences)
+            }, failures::add)
+        }
+        assertTrue(controller.state.value.isInitialized)
+        assertFalse(controller.state.value.useDarkTheme)
+        advanceTimeBy(1_000)
+        runCurrent()
+        assertEquals(2, attempts)
+        assertTrue(controller.state.value.useDarkTheme)
+        preferences.value = ThemePreferences(followSystem = false, darkMode = false)
+        assertFalse(controller.state.value.useDarkTheme)
+        assertTrue(observer.isActive, "Observation must stay active after recovering")
+        assertEquals(listOf<Throwable>(failure), failures)
+        assertEquals(listOf(ApplicationNightMode.FOLLOW_SYSTEM, ApplicationNightMode.DARK,
+            ApplicationNightMode.LIGHT), modes)
+    }
+
+    @Test
+    fun `persistent read failures retry once per second and cancellation stops retries`() = runTest {
+        var attempts = 0
+        val controller = ThemeController(true) {}
+        val observer = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            controller.observe(flow {
+                attempts++
+                throw IOException("still unavailable")
+            }, {})
+        }
+        assertEquals(1, attempts)
+        advanceTimeBy(999)
+        runCurrent()
+        assertEquals(1, attempts)
+        advanceTimeBy(1)
+        runCurrent()
+        assertEquals(2, attempts)
+        advanceTimeBy(1_000)
+        runCurrent()
+        assertEquals(3, attempts)
+        observer.cancelAndJoin()
+        advanceTimeBy(5_000)
+        runCurrent()
+        assertEquals(3, attempts)
+        assertTrue(observer.isCancelled)
+    }
+
+    @Test
+    fun `upstream cancellation propagates without initializing fallback`() = runTest {
+        val failures = mutableListOf<Throwable>()
+        val controller = ThemeController(false) {}
+        assertFailsWith<CancellationException> {
+            controller.observe(flow { throw CancellationException("cancelled read") }, failures::add)
+        }
+        assertFalse(controller.state.value.isInitialized)
+        assertTrue(failures.isEmpty())
+    }
+
+    @Test
+    fun `programming failures propagate without being treated as read failures`() = runTest {
+        val failures = mutableListOf<Throwable>()
+        val controller = ThemeController(false) {}
+        assertFailsWith<IllegalStateException> {
+            controller.observe(flow { throw IllegalStateException("broken preference mapping") }, failures::add)
+        }
+        assertFalse(controller.state.value.isInitialized)
+        assertTrue(failures.isEmpty())
+    }
+
     @ParameterizedTest
     @ValueSource(booleans = [true, false])
     fun `default follows the effective resource configuration`(dark: Boolean) = runTest {
@@ -96,7 +177,9 @@ class ThemeControllerTest {
         val failures = mutableListOf<Throwable>()
         val modes = mutableListOf<ApplicationNightMode>()
         val controller = ThemeController(true, modes::add)
-        controller.observe(flow { throw failure }, failures::add)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            controller.observe(flow { throw failure }, failures::add)
+        }
         assertTrue(controller.state.value.isInitialized)
         assertTrue(controller.state.value.useDarkTheme)
         assertEquals(ThemePreferences(), controller.state.value.preferences)
@@ -108,10 +191,12 @@ class ThemeControllerTest {
     fun `later read failure preserves the initialized manual setting`() = runTest {
         val modes = mutableListOf<ApplicationNightMode>()
         val controller = ThemeController(false, modes::add)
-        controller.observe(flow {
-            emit(ThemePreferences(followSystem = false, darkMode = true))
-            throw IOException("read failed after initialization")
-        }, {})
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            controller.observe(flow {
+                emit(ThemePreferences(followSystem = false, darkMode = true))
+                throw IOException("read failed after initialization")
+            }, {})
+        }
         assertTrue(controller.state.value.useDarkTheme)
         assertFalse(controller.state.value.preferences.followSystem)
         assertEquals(listOf(ApplicationNightMode.DARK), modes)

@@ -6,8 +6,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.launch
+import java.io.IOException
 
 enum class ApplicationNightMode { FOLLOW_SYSTEM, LIGHT, DARK }
 
@@ -39,9 +40,13 @@ class ThemeController(
             if (!state.value.isInitialized) updatePreferences(ThemePreferences())
         }
         try {
-            preferences.catch {
-                onReadFailure(it)
+            preferences.retryWhen { cause, _ ->
+                if (cause !is IOException) return@retryWhen false
+                onReadFailure(cause)
                 if (!state.value.isInitialized) updatePreferences(ThemePreferences())
+                // Recollecting retries DataStore reads and keeps subsequent writes observable.
+                delay(1_000)
+                true
             }.collect {
                 updatePreferences(it)
                 fallback.cancel()
