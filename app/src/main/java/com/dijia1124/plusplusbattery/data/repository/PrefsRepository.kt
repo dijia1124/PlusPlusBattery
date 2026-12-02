@@ -1,11 +1,14 @@
 package com.dijia1124.plusplusbattery.data.repository
 
 import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import com.dijia1124.plusplusbattery.data.model.BatteryInfoType
+import com.dijia1124.plusplusbattery.data.model.ThemePreferences
 import com.dijia1124.plusplusbattery.data.util.DAILY_HISTORY_ENABLED
 import com.dijia1124.plusplusbattery.data.util.DARK_MODE_KEY
 import com.dijia1124.plusplusbattery.data.util.FLOATING_WINDOW_ALPHA
@@ -28,15 +31,16 @@ import com.dijia1124.plusplusbattery.data.util.dataStore
 import com.dijia1124.plusplusbattery.service.DailyHistoryWorker
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
-class PrefsRepository @Inject constructor (
-    @ApplicationContext context: Context
+class PrefsRepository internal constructor(
+    private val dataStore: DataStore<Preferences>
 ) {
-
-    private val dataStore = context.dataStore
+    @Inject
+    constructor(@ApplicationContext context: Context) : this(context.dataStore)
 
     private val defaultVisibleEntries = emptySet<BatteryInfoType>()
 
@@ -77,17 +81,25 @@ class PrefsRepository @Inject constructor (
     suspend fun setShowSwitchOnDashboard(show: Boolean) =
         dataStore.edit { it[SHOW_SWITCH_ON_DASHBOARD] = show }
 
-    val darkModeEnabled: Flow<Boolean> =
-        dataStore.data.map { it[DARK_MODE_KEY] == true }
+    val themePreferences: Flow<ThemePreferences> = dataStore.data.map {
+        ThemePreferences(
+            followSystem = it[FOLLOW_SYSTEM_THEME_KEY] != false,
+            darkMode = it[DARK_MODE_KEY] == true,
+        )
+    }.distinctUntilChanged()
 
-    val followSystemTheme: Flow<Boolean> =
-        dataStore.data.map { it[FOLLOW_SYSTEM_THEME_KEY] != false }
+    val darkModeEnabled: Flow<Boolean> = themePreferences.map { it.darkMode }
+
+    val followSystemTheme: Flow<Boolean> = themePreferences.map { it.followSystem }
 
     suspend fun setDarkMode(enabled: Boolean) =
         dataStore.edit { it[DARK_MODE_KEY] = enabled }
 
-    suspend fun setFollowSystemTheme(enabled: Boolean) =
-        dataStore.edit { it[FOLLOW_SYSTEM_THEME_KEY] = enabled }
+    suspend fun setFollowSystemTheme(enabled: Boolean) = dataStore.edit {
+        it[FOLLOW_SYSTEM_THEME_KEY] = enabled
+        // Preserve the settings switch behavior with a single atomic update.
+        if (enabled) it[DARK_MODE_KEY] = false
+    }
 
     // show oplus fields by default
     val showOplusFields: Flow<Boolean> =

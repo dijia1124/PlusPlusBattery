@@ -122,7 +122,7 @@ class FloatingWindowService : Service(), ViewModelStoreOwner, SavedStateRegistry
 
             setContent {
                 val text by batteryInfoText.collectAsState()
-                val useDarkTheme = (application as MainApplication).useDarkTheme
+                val theme by (application as MainApplication).themeState.collectAsState()
                 val alpha by prefsRepo.floatingWindowAlpha.collectAsState(initial = 1.0f)
                 val size by prefsRepo.floatingWindowSize.collectAsState(initial = 1.0f)
                 val touchable by prefsRepo.floatingWindowTouchable.collectAsState(initial = true)
@@ -142,7 +142,7 @@ class FloatingWindowService : Service(), ViewModelStoreOwner, SavedStateRegistry
                     windowManager.updateViewLayout(floatingView, params)
                 }
 
-                PlusPlusBatteryTheme(darkTheme = useDarkTheme, enableStatusBarEffect = false) {
+                PlusPlusBatteryTheme(darkTheme = theme.useDarkTheme, enableStatusBarEffect = false) {
                     val textColor = when (textColorKey) {
                         "primary" -> MaterialTheme.colorScheme.primary
                         "secondary" -> MaterialTheme.colorScheme.secondary
