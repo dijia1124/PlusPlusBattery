@@ -189,8 +189,7 @@ fun BottomNavigationBar(navController: NavController) {
     )
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
-    NavigationBar
-    {
+    NavigationBar() {
         navRoutes.forEach { navRoute ->
             val selected = currentDestination?.route == navRoute.route
             NavigationBarItem(
