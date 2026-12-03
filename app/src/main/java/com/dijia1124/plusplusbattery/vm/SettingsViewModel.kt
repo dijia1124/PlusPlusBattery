@@ -4,7 +4,6 @@ import android.app.Application
 import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.dijia1124.plusplusbattery.MainApplication
 import com.dijia1124.plusplusbattery.data.repository.PrefsRepository
 import com.topjohnwu.superuser.Shell
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -49,7 +48,12 @@ class SettingsViewModel @Inject constructor(
         viewModelScope, SharingStarted.Companion.WhileSubscribed(5000), initialValue = 1000
     )
 
-    val themeState = (application as MainApplication).themeState
+    val darkModeEnabled = prefs.darkModeEnabled.stateIn(
+        viewModelScope, SharingStarted.Companion.WhileSubscribed(5000), initialValue = false
+    )
+    val followSystemTheme = prefs.followSystemTheme.stateIn(
+        viewModelScope, SharingStarted.Companion.WhileSubscribed(5000), initialValue = true
+    )
 
     fun setRefreshInterval(rate: Int) = viewModelScope.launch {
         prefs.setRefreshInterval(rate)
@@ -61,6 +65,7 @@ class SettingsViewModel @Inject constructor(
 
     fun setFollowSystem(enabled: Boolean) = viewModelScope.launch {
         prefs.setFollowSystemTheme(enabled)
+        if (enabled) prefs.setDarkMode(false)
     }
 
     val showOplusFields: StateFlow<Boolean> = prefs.showOplusFields

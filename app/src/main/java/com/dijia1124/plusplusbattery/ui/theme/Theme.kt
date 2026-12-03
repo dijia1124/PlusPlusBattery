@@ -65,10 +65,7 @@ fun PlusPlusBatteryTheme(
             window.statusBarColor = colorScheme.primary.toArgb()
             WindowCompat
                 .getInsetsController(window, view)
-                .apply {
-                    isAppearanceLightStatusBars = !darkTheme
-                    isAppearanceLightNavigationBars = !darkTheme
-                }
+                .isAppearanceLightStatusBars = !darkTheme
         }
     }
 
