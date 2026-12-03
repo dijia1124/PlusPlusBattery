@@ -8,15 +8,15 @@ import com.dijia1124.plusplusbattery.R
 import com.dijia1124.plusplusbattery.data.model.HistoryInfo
 import com.dijia1124.plusplusbattery.data.repository.HistoryInfoRepository
 import com.topjohnwu.superuser.Shell
-import java.io.File
 import com.topjohnwu.superuser.io.SuFileInputStream
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import java.io.File
 import java.io.IOException
 import java.nio.ByteBuffer
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 private const val BCC_CURRENT_INDICES_LAST = 18
 private const val OPLUS_CHG_BATTERY_PATH = "/sys/class/oplus_chg/battery/"
@@ -36,7 +36,7 @@ fun getHealthString(health: Int, context: Context): String = when (health) {
     else -> context.getString(R.string.unknown)
 }
 
-fun getBoolString(boolVal: Boolean, context: Context): String = when(boolVal) {
+fun getBoolString(boolVal: Boolean, context: Context): String = when (boolVal) {
     true -> context.getString(R.string.yes)
     false -> context.getString(R.string.no)
 }
@@ -51,8 +51,7 @@ fun Double.formatClean(fractionDigits: Int = 2): String {
     }
 }
 
-fun Double.formatWithUnit(unit: String, fractionDigits: Int = 2): String =
-    "${this.formatClean(fractionDigits)} $unit"
+fun Double.formatWithUnit(unit: String, fractionDigits: Int = 2): String = "${this.formatClean(fractionDigits)} $unit"
 
 fun convertCelsiusToFahrenheit(celsius: Double): Double {
     return celsius * 9 / 5 + 32
@@ -76,13 +75,14 @@ fun formatTemperatureAsInt(temperature: Float, isCelsius: Boolean): String {
     }
 }
 
-suspend fun readBatteryInfo(field: String, basePath: String = OPLUS_CHG_BATTERY_PATH): String? = withContext(Dispatchers.IO) {
-    try {
-        SuFileInputStream.open(basePath + field).bufferedReader().use { it.readText().trim() }
-    } catch (e: IOException) {
-        null
+suspend fun readBatteryInfo(field: String, basePath: String = OPLUS_CHG_BATTERY_PATH): String? =
+    withContext(Dispatchers.IO) {
+        try {
+            SuFileInputStream.open(basePath + field).bufferedReader().use { it.readText().trim() }
+        } catch (e: IOException) {
+            null
+        }
     }
-}
 
 suspend fun readBatteryInfo(field: String, index: Int): String? = withContext(Dispatchers.IO) {
     try {
@@ -146,11 +146,7 @@ suspend fun readTermCoeff(context: Context): List<Triple<Int, Int, Int>> = withC
     }
 }
 
-fun calcRawSoh(
-    compensatedSoh: Int,
-    vbatUv: Int,
-    coeffList: List<Triple<Int, Int, Int>>
-): Float {
+fun calcRawSoh(compensatedSoh: Int, vbatUv: Int, coeffList: List<Triple<Int, Int, Int>>): Float {
     if (compensatedSoh == 100) return 0f
     val match = coeffList.find { it.first == vbatUv }
 
@@ -168,7 +164,7 @@ fun calcRawFcc(
     rawSoh: Float,
     vbatUv: Int,
     coeffList: List<Triple<Int, Int, Int>>,
-    designCapacity: Int
+    designCapacity: Int,
 ): Int {
     if (compensatedFcc == designCapacity) return 0
     if (rawSoh == 0f) return 0
@@ -184,13 +180,11 @@ fun calcRawFcc(
 
 // usage: val logMap = readBatteryLogMap(context)
 // val qMax = logMap["batt_qmax"]
-suspend fun readBatteryLogMap(
-    fields: Set<String>? = null
-): Map<String, String> = withContext(Dispatchers.IO) {
-    val headLine  = readBatteryInfo("battery_log_head") ?: return@withContext emptyMap<String, String>()
+suspend fun readBatteryLogMap(fields: Set<String>? = null): Map<String, String> = withContext(Dispatchers.IO) {
+    val headLine = readBatteryInfo("battery_log_head") ?: return@withContext emptyMap<String, String>()
     val valueLine = readBatteryInfo("battery_log_content") ?: return@withContext emptyMap<String, String>()
 
-    val heads  = headLine.split(',')
+    val heads = headLine.split(',')
     val values = valueLine.split(',')
     if (heads.size != values.size) return@withContext emptyMap<String, String>()
 
@@ -199,27 +193,22 @@ suspend fun readBatteryLogMap(
         .associate { idx -> heads[idx] to values[idx] }
 }
 
-
-suspend fun safeRootReadInt(
-    path: String,
-    index: Int,
-    fallback: () -> Int,
-    onFallback: () -> Unit
-): Int = withContext(Dispatchers.IO) {
-    try {
-        val valueStr = readBatteryInfo(path, index)
-        val parsed = valueStr?.toIntOrNull()
-        if (parsed != null) {
-            parsed
-        } else {
+suspend fun safeRootReadInt(path: String, index: Int, fallback: () -> Int, onFallback: () -> Unit): Int =
+    withContext(Dispatchers.IO) {
+        try {
+            val valueStr = readBatteryInfo(path, index)
+            val parsed = valueStr?.toIntOrNull()
+            if (parsed != null) {
+                parsed
+            } else {
+                onFallback()
+                fallback()
+            }
+        } catch (e: Exception) {
             onFallback()
             fallback()
         }
-    } catch (e: Exception) {
-        onFallback()
-        fallback()
     }
-}
 
 suspend fun isDualBattery(): Boolean = withContext(Dispatchers.IO) {
     // detect battery cells with root access
@@ -233,7 +222,9 @@ suspend fun isDualBattery(): Boolean = withContext(Dispatchers.IO) {
             "1" -> false
             else -> false
         }
-    } else false
+    } else {
+        false
+    }
 }
 
 fun normalizeQmax(rawQ: Int, fcc: Int?): Int {
@@ -255,7 +246,7 @@ suspend fun saveCycleCountToHistory(context: Context, historyInfoRepository: His
         val newInfo = HistoryInfo(
             date = date,
             dateString = dateString,
-            cycleCount = cycleCount.toString()
+            cycleCount = cycleCount.toString(),
         )
         historyInfoRepository.insertOrUpdate(newInfo)
     }

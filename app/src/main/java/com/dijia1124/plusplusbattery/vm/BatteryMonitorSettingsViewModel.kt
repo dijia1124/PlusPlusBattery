@@ -11,6 +11,7 @@ import com.dijia1124.plusplusbattery.data.repository.PrefsRepository
 import com.dijia1124.plusplusbattery.service.BatteryMonitorService
 import com.dijia1124.plusplusbattery.service.FloatingWindowService
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -18,13 +19,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
 class BatteryMonitorSettingsViewModel @Inject constructor(
     application: Application,
     private val batteryRepo: BatteryInfoRepository = BatteryInfoRepository(application),
-    private val prefsRepo: PrefsRepository = PrefsRepository(application)
+    private val prefsRepo: PrefsRepository = PrefsRepository(application),
 ) : AndroidViewModel(application) {
 
     private val _isMonitoring = MutableStateFlow(false)
@@ -60,7 +60,6 @@ class BatteryMonitorSettingsViewModel @Inject constructor(
         }
         _isFloatingWindowOn.value = false
     }
-
 
     // Holds the list of all available BatteryInfo titles for selection
     private val _availableEntries = MutableStateFlow<List<BatteryInfoType>>(emptyList())

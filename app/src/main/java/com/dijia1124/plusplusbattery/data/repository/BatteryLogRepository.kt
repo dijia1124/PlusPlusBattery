@@ -8,9 +8,9 @@ import com.dijia1124.plusplusbattery.data.parser.MotoLogParser
 import com.dijia1124.plusplusbattery.data.parser.OPlusLogParser
 import com.dijia1124.plusplusbattery.data.parser.XiaomiLogParser
 import com.topjohnwu.superuser.Shell
+import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import javax.inject.Inject
 
 class BatteryLogRepository @Inject constructor() {
     private val oplusParsers = listOf(OPlusLogParser(), FallbackLogParser())
@@ -26,31 +26,28 @@ class BatteryLogRepository @Inject constructor() {
 
     private val defaultParsers = listOf(FallbackLogParser())
 
-
-    suspend fun getParsedLogcatData(): Map<String, String>? =
-        getParsedDataFromLines(fetchLiveLogcatLines())
+    suspend fun getParsedLogcatData(): Map<String, String>? = getParsedDataFromLines(fetchLiveLogcatLines())
 
     private suspend fun fetchLiveLogcatLines(): List<String> = withContext(Dispatchers.IO) {
         val parsers = allParsers[Build.MANUFACTURER.lowercase()] ?: defaultParsers
         val filters = parsers.map { "${it.tagFilter}:D" } + "*:S"
-        Log.d("DBG", "MANUFACTURER = ${Build.MANUFACTURER}")       // e.g. OnePlus
+        Log.d("DBG", "MANUFACTURER = ${Build.MANUFACTURER}") // e.g. OnePlus
         Log.d("DBG", "Parsers      = ${parsers.map { it::class.simpleName }}")
 
         val cmd = "logcat -d -v raw " +
-                parsers.joinToString(" ") { "${it.tagFilter}:D" } + " *:S"
+            parsers.joinToString(" ") { "${it.tagFilter}:D" } + " *:S"
         Log.d("DBG", "CMD = $cmd")
 
         Shell.cmd("logcat -d -v raw ${filters.joinToString(" ")}").exec().out
     }
 
-    suspend fun getParsedDataFromLines(lines: List<String>): Map<String, String>? =
-        withContext(Dispatchers.Default) {
-            Log.d("DBG", "getParsedDataFromLines: ${lines.size} lines")
-            val parsers = allParsers[Build.MANUFACTURER.lowercase()] ?: defaultParsers
-            lines.asReversed().firstNotNullOfOrNull { line ->
-                parsers.firstNotNullOfOrNull { p ->
-                    p.takeIf { it.matches(line) }?.parse(line)?.takeIf { it.isNotEmpty() }
-                }
+    suspend fun getParsedDataFromLines(lines: List<String>): Map<String, String>? = withContext(Dispatchers.Default) {
+        Log.d("DBG", "getParsedDataFromLines: ${lines.size} lines")
+        val parsers = allParsers[Build.MANUFACTURER.lowercase()] ?: defaultParsers
+        lines.asReversed().firstNotNullOfOrNull { line ->
+            parsers.firstNotNullOfOrNull { p ->
+                p.takeIf { it.matches(line) }?.parse(line)?.takeIf { it.isNotEmpty() }
             }
         }
+    }
 }

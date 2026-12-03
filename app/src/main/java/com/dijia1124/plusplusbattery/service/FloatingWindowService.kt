@@ -31,6 +31,7 @@ import com.dijia1124.plusplusbattery.data.repository.BatteryInfoRepository
 import com.dijia1124.plusplusbattery.data.repository.PrefsRepository
 import com.dijia1124.plusplusbattery.ui.components.FloatingWindowContent
 import com.dijia1124.plusplusbattery.ui.theme.PlusPlusBatteryTheme
+import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -43,9 +44,11 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlin.math.roundToInt
 
-class FloatingWindowService : Service(), ViewModelStoreOwner, SavedStateRegistryOwner {
+class FloatingWindowService :
+    Service(),
+    ViewModelStoreOwner,
+    SavedStateRegistryOwner {
 
     private lateinit var windowManager: WindowManager
     private lateinit var floatingView: View
@@ -71,7 +74,8 @@ class FloatingWindowService : Service(), ViewModelStoreOwner, SavedStateRegistry
         override fun onReceive(ctx: Context, intent: Intent) {
             when (intent.action) {
                 Intent.ACTION_SCREEN_OFF -> updateJob?.cancel()
-                Intent.ACTION_SCREEN_ON  ->
+
+                Intent.ACTION_SCREEN_ON ->
                     if (updateJob?.isActive != true) startUpdating()
             }
         }
@@ -109,7 +113,7 @@ class FloatingWindowService : Service(), ViewModelStoreOwner, SavedStateRegistry
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
-            PixelFormat.TRANSLUCENT
+            PixelFormat.TRANSLUCENT,
         ).apply {
             gravity = Gravity.TOP or Gravity.START
             x = 100
@@ -165,9 +169,8 @@ class FloatingWindowService : Service(), ViewModelStoreOwner, SavedStateRegistry
                         textColor = textColor,
                         backgroundColor = backgroundColor,
                         textShadowEnabled = textShadowEnabled,
-                        textStrokeEnabled = textStrokeEnabled
-                    ) {
-                        dragAmount ->
+                        textStrokeEnabled = textStrokeEnabled,
+                    ) { dragAmount ->
                         if (touchable) {
                             params.x += dragAmount.x.roundToInt()
                             params.y += dragAmount.y.roundToInt()
@@ -225,7 +228,6 @@ class FloatingWindowService : Service(), ViewModelStoreOwner, SavedStateRegistry
             "$label: ${info.value}"
         }
     }
-
 
     override fun onDestroy() {
         super.onDestroy()

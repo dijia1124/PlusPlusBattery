@@ -10,10 +10,10 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import androidx.core.app.NotificationCompat
-import com.dijia1124.plusplusbattery.data.repository.PrefsRepository
 import com.dijia1124.plusplusbattery.R
 import com.dijia1124.plusplusbattery.data.model.BatteryInfoType
 import com.dijia1124.plusplusbattery.data.repository.BatteryInfoRepository
+import com.dijia1124.plusplusbattery.data.repository.PrefsRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -48,7 +48,8 @@ class BatteryMonitorService : Service() {
         override fun onReceive(ctx: Context, intent: Intent) {
             when (intent.action) {
                 Intent.ACTION_SCREEN_OFF -> updateJob?.cancel()
-                Intent.ACTION_SCREEN_ON  ->
+
+                Intent.ACTION_SCREEN_ON ->
                     if (updateJob?.isActive != true) startUpdating()
             }
         }
@@ -103,7 +104,7 @@ class BatteryMonitorService : Service() {
         val chan = NotificationChannel(
             channelId,
             "Battery Monitor",
-            NotificationManager.IMPORTANCE_LOW
+            NotificationManager.IMPORTANCE_LOW,
         )
         chan.setShowBadge(false)
         notificationManager.createNotificationChannel(chan)
@@ -114,8 +115,10 @@ class BatteryMonitorService : Service() {
             action = ACTION_STOP
         }
         val stopPending = PendingIntent.getService(
-            this, 0, stopIntent,
-            PendingIntent.FLAG_IMMUTABLE
+            this,
+            0,
+            stopIntent,
+            PendingIntent.FLAG_IMMUTABLE,
         )
         return NotificationCompat.Builder(this, channelId)
             .setSmallIcon(R.drawable.baseline_battery_saver_24)
@@ -124,9 +127,11 @@ class BatteryMonitorService : Service() {
             .setStyle(NotificationCompat.BigTextStyle().bigText(content)) // allow more lines
             .addAction(
                 R.drawable.speed_24dp_1f1f1f_fill1_wght400_grad0_opsz24,
-                getString(R.string.stop), stopPending)
-            .setOngoing(true)            // ongoing notification
-            .setOnlyAlertOnce(true)      // silently update the notification
+                getString(R.string.stop),
+                stopPending,
+            )
+            .setOngoing(true) // ongoing notification
+            .setOnlyAlertOnce(true) // silently update the notification
             .build()
     }
 

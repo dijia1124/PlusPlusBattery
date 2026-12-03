@@ -1,13 +1,20 @@
 package com.dijia1124.plusplusbattery.ui.components
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.runtime.*
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -21,16 +28,12 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dijia1124.plusplusbattery.R
 import com.dijia1124.plusplusbattery.data.model.BatteryInfo
 import com.dijia1124.plusplusbattery.data.util.formatTemperatureAsInt
 import com.dijia1124.plusplusbattery.ui.screen.NormalBatteryCard
-import com.dijia1124.plusplusbattery.R
 
-data class PowerDataPoint(
-    val timestamp: Long,
-    val power: Float,
-    val temperature: Float = 0f
-)
+data class PowerDataPoint(val timestamp: Long, val power: Float, val temperature: Float = 0f)
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -40,13 +43,13 @@ fun CardWithPowerChart(
     isExpanded: Boolean,
     isCelsius: Boolean,
     onResetData: () -> Unit = {},
-    onChartExpand: () -> Unit = {}
+    onChartExpand: () -> Unit = {},
 ) {
     Column {
         Row(
             modifier = Modifier
                 .fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             NormalBatteryCard(info)
             Spacer(modifier = Modifier.weight(1f))
@@ -55,11 +58,13 @@ fun CardWithPowerChart(
                     FilledTonalIconButton(
                         onClick = onResetData,
                         modifier = Modifier.size(36.dp),
-                        shapes = IconButtonDefaults.shapes()
+                        shapes = IconButtonDefaults.shapes(),
                     ) {
                         Icon(
-                            imageVector = ImageVector.vectorResource(id = R.drawable.refresh_24dp_1f1f1f_fill0_wght400_grad0_opsz24),
-                            contentDescription = "Reset Chart Data"
+                            imageVector = ImageVector.vectorResource(
+                                id = R.drawable.refresh_24dp_1f1f1f_fill0_wght400_grad0_opsz24,
+                            ),
+                            contentDescription = "Reset Chart Data",
                         )
                     }
                 }
@@ -68,13 +73,19 @@ fun CardWithPowerChart(
                 FilledTonalIconButton(
                     onClick = onChartExpand,
                     modifier = Modifier.size(36.dp),
-                    shapes = IconButtonDefaults.shapes()
+                    shapes = IconButtonDefaults.shapes(),
                 ) {
                     Icon(
-                        imageVector = if (isExpanded) ImageVector.vectorResource(id = R.drawable.keyboard_arrow_up_24dp_1f1f1f_fill0_wght400_grad0_opsz24) else ImageVector.vectorResource(
-                            id = R.drawable.keyboard_arrow_down_24dp_1f1f1f_fill0_wght400_grad0_opsz24
-                        ),
-                        contentDescription = if (isExpanded) "Collapse" else "Expand"
+                        imageVector = if (isExpanded) {
+                            ImageVector.vectorResource(
+                                id = R.drawable.keyboard_arrow_up_24dp_1f1f1f_fill0_wght400_grad0_opsz24,
+                            )
+                        } else {
+                            ImageVector.vectorResource(
+                                id = R.drawable.keyboard_arrow_down_24dp_1f1f1f_fill0_wght400_grad0_opsz24,
+                            )
+                        },
+                        contentDescription = if (isExpanded) "Collapse" else "Expand",
                     )
                 }
             }
@@ -87,18 +98,14 @@ fun CardWithPowerChart(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(150.dp)
-                    .padding(horizontal = 4.dp)
+                    .padding(horizontal = 4.dp),
             )
         }
     }
 }
 
 @Composable
-fun PowerChart(
-    data: List<PowerDataPoint>,
-    isCelsius: Boolean,
-    modifier: Modifier = Modifier
-) {
+fun PowerChart(data: List<PowerDataPoint>, isCelsius: Boolean, modifier: Modifier = Modifier) {
     val density = LocalDensity.current
     val textColor = MaterialTheme.colorScheme.onSurface
     val powerLineColor = MaterialTheme.colorScheme.primary
@@ -127,7 +134,7 @@ fun PowerChart(
         // Nice tick step (always 5 ticks: 0..4)
         val stepCandidates = listOf(
             0.05f, 0.1f, 0.2f, 0.25f, 0.5f,
-            1f, 2f, 2.5f, 5f, 10f, 20f, 25f, 50f, 100f
+            1f, 2f, 2.5f, 5f, 10f, 20f, 25f, 50f, 100f,
         )
         val desiredStepBase = (rawMaxPower / 4f).coerceAtLeast(0.01f)
         val powerStep = stepCandidates.firstOrNull { it >= desiredStepBase } ?: stepCandidates.last()
@@ -146,7 +153,9 @@ fun PowerChart(
         val rawTimeRange = maxTime - minTime
         val displayTimeRange = if (rawTimeRange < 30000) {
             kotlin.math.max(rawTimeRange, 30000)
-        } else rawTimeRange
+        } else {
+            rawTimeRange
+        }
 
         // Text paint for Y-axis labels
         val textPaint = android.graphics.Paint().apply {
@@ -206,7 +215,7 @@ fun PowerChart(
                 color = gridColor,
                 start = Offset(chartLeft, y),
                 end = Offset(chartRight, y),
-                strokeWidth = 0.5.dp.toPx()
+                strokeWidth = 0.5.dp.toPx(),
             )
 
             // Left Y-axis label (Power)
@@ -217,7 +226,7 @@ fun PowerChart(
                     text,
                     chartLeft - with(density) { 8.dp.toPx() },
                     y + with(density) { 3.dp.toPx() },
-                    textPaint
+                    textPaint,
                 )
             }
 
@@ -228,7 +237,7 @@ fun PowerChart(
                     text,
                     chartRight + with(density) { 8.dp.toPx() },
                     y + with(density) { 3.dp.toPx() },
-                    rightTextPaint
+                    rightTextPaint,
                 )
             }
         }
@@ -250,6 +259,7 @@ fun PowerChart(
                     // Show only last tick to prevent overlap in early stages
                     listOf(data.lastIndex)
                 }
+
                 else -> {
                     // Show 5 evenly spaced ticks once we have enough data
                     val maxTicks = 5
@@ -279,13 +289,14 @@ fun PowerChart(
                             val seconds = (elapsedSeconds % 60).toInt()
                             if (seconds == 0) "${minutes}m" else "${minutes}m${seconds}s"
                         }
+
                         else -> "${elapsedSeconds}s"
                     }
                     canvas.nativeCanvas.drawText(
                         text,
                         x,
                         chartBottom + with(density) { 20.dp.toPx() },
-                        xAxisTextPaint
+                        xAxisTextPaint,
                     )
                 }
             }
@@ -315,7 +326,7 @@ fun PowerChart(
             drawPath(
                 path = powerPath,
                 color = powerLineColor,
-                style = Stroke(width = lineWidth)
+                style = Stroke(width = lineWidth),
             )
         }
 
@@ -325,7 +336,8 @@ fun PowerChart(
             data.forEachIndexed { index, point ->
                 val relativeTimestamp = point.timestamp - minTime
                 val x = chartLeft + (chartWidth * relativeTimestamp / displayTimeRange.coerceAtLeast(1))
-                val y = chartBottom - (chartHeight * (point.temperature - minTemp) / adjustedTempRange.coerceAtLeast(0.01f))
+                val y =
+                    chartBottom - (chartHeight * (point.temperature - minTemp) / adjustedTempRange.coerceAtLeast(0.01f))
 
                 if (index == 0) {
                     tempPath.moveTo(x, y)
@@ -343,7 +355,7 @@ fun PowerChart(
             drawPath(
                 path = tempPath,
                 color = temperatureLineColor,
-                style = Stroke(width = lineWidth)
+                style = Stroke(width = lineWidth),
             )
         }
 
@@ -365,7 +377,7 @@ fun PowerChart(
                     drawCircle(
                         color = powerLineColor,
                         radius = pointRadius,
-                        center = Offset(x, y)
+                        center = Offset(x, y),
                     )
                 }
             }
@@ -384,12 +396,14 @@ fun PowerChart(
                 data.forEach { point ->
                     val relativeTimestamp = point.timestamp - minTime
                     val x = chartLeft + (chartWidth * relativeTimestamp / displayTimeRange.coerceAtLeast(1))
-                    val y = chartBottom - (chartHeight * (point.temperature - minTemp) / adjustedTempRange.coerceAtLeast(0.01f))
+                    val y =
+                        chartBottom -
+                            (chartHeight * (point.temperature - minTemp) / adjustedTempRange.coerceAtLeast(0.01f))
 
                     drawCircle(
                         color = temperatureLineColor,
                         radius = pointRadius,
-                        center = Offset(x, y)
+                        center = Offset(x, y),
                     )
                 }
             }

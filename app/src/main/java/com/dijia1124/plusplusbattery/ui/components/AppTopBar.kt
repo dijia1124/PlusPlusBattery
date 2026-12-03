@@ -15,15 +15,22 @@ import androidx.compose.ui.unit.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AppTopBar(title: String,
-              navigationIcon: (@Composable () -> Unit)? = null,
-              actions: @Composable RowScope.() -> Unit = {},
-              isTopLevel: Boolean = false) {
+fun AppTopBar(
+    title: String,
+    navigationIcon: (@Composable () -> Unit)? = null,
+    actions: @Composable RowScope.() -> Unit = {},
+    isTopLevel: Boolean = false,
+) {
     TopAppBar(
         title = {
             Text(
                 text = title,
-                style = if (isTopLevel) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleMedium)
+                style = if (isTopLevel) {
+                    MaterialTheme.typography.headlineSmall
+                } else {
+                    MaterialTheme.typography.titleMedium
+                },
+            )
         },
         navigationIcon = {
             // only show the navigation icon if it's not null
@@ -39,7 +46,7 @@ fun AppTopBar(title: String,
             }
         },
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer
-        )
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        ),
     )
 }

@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.dijia1124.plusplusbattery.data.repository.PrefsRepository
 import com.topjohnwu.superuser.Shell
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -14,12 +15,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import javax.inject.Inject
 
 @HiltViewModel
-class SettingsViewModel @Inject constructor(
-    application: Application
-) : AndroidViewModel(application) {
+class SettingsViewModel @Inject constructor(application: Application) : AndroidViewModel(application) {
 
     private val prefs = PrefsRepository(application)
 
@@ -45,14 +43,20 @@ class SettingsViewModel @Inject constructor(
         }
     }
     val refreshInterval = prefs.refreshInterval.stateIn(
-        viewModelScope, SharingStarted.Companion.WhileSubscribed(5000), initialValue = 1000
+        viewModelScope,
+        SharingStarted.Companion.WhileSubscribed(5000),
+        initialValue = 1000,
     )
 
     val darkModeEnabled = prefs.darkModeEnabled.stateIn(
-        viewModelScope, SharingStarted.Companion.WhileSubscribed(5000), initialValue = false
+        viewModelScope,
+        SharingStarted.Companion.WhileSubscribed(5000),
+        initialValue = false,
     )
     val followSystemTheme = prefs.followSystemTheme.stateIn(
-        viewModelScope, SharingStarted.Companion.WhileSubscribed(5000), initialValue = true
+        viewModelScope,
+        SharingStarted.Companion.WhileSubscribed(5000),
+        initialValue = true,
     )
 
     fun setRefreshInterval(rate: Int) = viewModelScope.launch {
@@ -83,7 +87,9 @@ class SettingsViewModel @Inject constructor(
     }
 
     val dailyHistoryEnabled = prefs.dailyHistoryEnabled.stateIn(
-        viewModelScope, SharingStarted.Eagerly, initialValue = false
+        viewModelScope,
+        SharingStarted.Eagerly,
+        initialValue = false,
     )
 
     fun setDailyHistoryEnabled(enabled: Boolean, context: Context) {
