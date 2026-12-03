@@ -16,14 +16,14 @@ fun AppScaffold(
     navigationIcon: (@Composable () -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
     isTopLevel: Boolean = false,
-    content: @Composable () -> Unit
+    content: @Composable () -> Unit,
 ) {
     Scaffold(
         topBar = { AppTopBar(title, navigationIcon, actions, isTopLevel) },
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
         content = { innerPadding ->
             Column(
-                modifier = Modifier.padding(top = innerPadding.calculateTopPadding())
+                modifier = Modifier.padding(top = innerPadding.calculateTopPadding()),
             ) {
                 Box(
                     modifier = Modifier.fillMaxSize(),
@@ -31,6 +31,6 @@ fun AppScaffold(
                     content()
                 }
             }
-        }
+        },
     )
 }

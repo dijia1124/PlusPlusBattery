@@ -28,7 +28,7 @@ fun FloatingWindowContent(
     backgroundColor: Color,
     textShadowEnabled: Boolean,
     textStrokeEnabled: Boolean,
-    onDrag: (Offset) -> Unit
+    onDrag: (Offset) -> Unit,
 ) {
     Box(
         modifier = Modifier
@@ -40,9 +40,9 @@ fun FloatingWindowContent(
             }
             .background(
                 color = backgroundColor.copy(alpha = alpha),
-                shape = MaterialTheme.shapes.small
+                shape = MaterialTheme.shapes.small,
             )
-            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
     ) {
         val textStyle = if (textShadowEnabled) {
             MaterialTheme.typography.bodyLarge.copy(
@@ -52,44 +52,39 @@ fun FloatingWindowContent(
                 shadow = Shadow(
                     color = textColor.copy(alpha = 0.5f),
                     offset = Offset(2f, 2f),
-                    blurRadius = 4f
+                    blurRadius = 4f,
                 ),
-                fontFeatureSettings = "tnum"
+                fontFeatureSettings = "tnum",
             )
         } else {
             MaterialTheme.typography.bodyLarge.copy(
                 fontSize = MaterialTheme.typography.bodyLarge.fontSize * size,
                 lineHeight = MaterialTheme.typography.bodyLarge.lineHeight * size,
                 fontWeight = FontWeight(fontWeight),
-                fontFeatureSettings = "tnum"
+                fontFeatureSettings = "tnum",
             )
         }
         if (textStrokeEnabled) {
             StrokedText(
                 text = text,
                 color = textColor,
-                style = textStyle
+                style = textStyle,
             )
         } else {
             Text(
                 text = text,
                 color = textColor,
-                style = textStyle
+                style = textStyle,
             )
         }
     }
 }
 
 @Composable
-fun StrokedText(
-    text: String,
-    modifier: Modifier = Modifier,
-    color: Color,
-    style: TextStyle,
-    strokeWidth: Float = 4f
-) {
+fun StrokedText(text: String, modifier: Modifier = Modifier, color: Color, style: TextStyle, strokeWidth: Float = 4f) {
     // Calculate luminance to determine if the color is light or dark
-    val luminance = sqrt(0.299 * color.red * color.red + 0.587 * color.green * color.green + 0.114 * color.blue * color.blue)
+    val luminance =
+        sqrt(0.299 * color.red * color.red + 0.587 * color.green * color.green + 0.114 * color.blue * color.blue)
     val strokeColor = if (luminance > 0.5) Color.Black else Color.White
 
     Box(modifier) {
@@ -97,13 +92,13 @@ fun StrokedText(
             text = text,
             color = strokeColor,
             style = style.copy(
-                drawStyle = Stroke(width = strokeWidth)
-            )
+                drawStyle = Stroke(width = strokeWidth),
+            ),
         )
         Text(
             text = text,
             color = color,
-            style = style
+            style = style,
         )
     }
 }

@@ -5,43 +5,57 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.dijia1124.plusplusbattery.data.repository.PrefsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
-class FloatingWindowSettingsViewModel @Inject constructor(
-    application: Application
-) : AndroidViewModel(application) {
+class FloatingWindowSettingsViewModel @Inject constructor(application: Application) : AndroidViewModel(application) {
 
     private val prefsRepository = PrefsRepository(application)
 
     val floatingWindowAlpha = prefsRepository.floatingWindowAlpha.stateIn(
-        viewModelScope, SharingStarted.Eagerly, initialValue = 0.75f
+        viewModelScope,
+        SharingStarted.Eagerly,
+        initialValue = 0.75f,
     )
     val floatingWindowSize = prefsRepository.floatingWindowSize.stateIn(
-        viewModelScope, SharingStarted.Eagerly, initialValue = 1.0f
+        viewModelScope,
+        SharingStarted.Eagerly,
+        initialValue = 1.0f,
     )
     val floatingWindowTouchable = prefsRepository.floatingWindowTouchable.stateIn(
-        viewModelScope, SharingStarted.Eagerly, initialValue = true
+        viewModelScope,
+        SharingStarted.Eagerly,
+        initialValue = true,
     )
     val floatingWindowTextColor = prefsRepository.floatingWindowTextColor.stateIn(
-        viewModelScope, SharingStarted.Eagerly, initialValue = "auto"
+        viewModelScope,
+        SharingStarted.Eagerly,
+        initialValue = "auto",
     )
     val floatingWindowBackgroundColor = prefsRepository.floatingWindowBackgroundColor.stateIn(
-        viewModelScope, SharingStarted.Eagerly, initialValue = "auto"
+        viewModelScope,
+        SharingStarted.Eagerly,
+        initialValue = "auto",
     )
     val floatingWindowTextShadowEnabled = prefsRepository.floatingWindowTextShadowEnabled.stateIn(
-        viewModelScope, SharingStarted.Eagerly, initialValue = false
+        viewModelScope,
+        SharingStarted.Eagerly,
+        initialValue = false,
     )
 
     val floatingWindowFontWeight = prefsRepository.floatingWindowFontWeight.stateIn(
-        viewModelScope, SharingStarted.Eagerly, initialValue = 400
+        viewModelScope,
+        SharingStarted.Eagerly,
+        initialValue = 400,
     )
 
     val floatingWindowTextStrokeEnabled = prefsRepository.floatingWindowTextStrokeEnabled.stateIn(
-        viewModelScope, SharingStarted.Eagerly, initialValue = false
+        viewModelScope,
+        SharingStarted.Eagerly,
+        initialValue = false,
     )
 
     fun setFloatingWindowAlpha(alpha: Float) {

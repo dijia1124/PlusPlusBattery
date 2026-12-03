@@ -54,6 +54,22 @@ Or download the APK from [Github Release](https://github.com/dijia1124/PlusPlusB
 5. (Optional) For battery monitor notification: battery optimization in system settings for PlusPlusBattery needs to be off. Additionally, for ColorOS users, enabling "Auto-launch" permission in system settings for PlusPlusBattery is also needed to make the monitor service resume/pause depending on screen-on/off properly.
 6. (Optional) For non-Oppo/OnePlus/Realme devices, you may want to disable the option 'Show OPlus exclusive entries' to hide those useless data under root mode, and edit the custom entries to suit your needs.
 
+## Development
+
+Kotlin sources and Gradle Kotlin DSL scripts follow Kotlin's official conventions with the project settings in
+`.editorconfig`: four-space indentation, a 120-character code line limit, explicit sorted imports, and trailing commas in
+multiline declarations and calls. Composable functions retain their PascalCase names.
+
+Use the pinned Spotless and ktlint versions through Gradle:
+
+```sh
+./gradlew spotlessApply
+./gradlew spotlessCheck
+```
+
+Review formatter changes before committing. The Gradle check is authoritative when IDE formatting differs. CI runs
+`spotlessCheck` for pull requests. Format-only changes should be committed separately from behavior changes.
+
 ## Credits
 
 Special thanks to [@shminer](https://github.com/shminer) for providing kernel source code, algorithm logic, and insights related to FCC & SOH compensation.

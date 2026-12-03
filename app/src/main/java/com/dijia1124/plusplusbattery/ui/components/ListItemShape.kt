@@ -12,18 +12,21 @@ fun getListItemShape(index: Int, size: Int): Shape {
 
     return when {
         size == 1 -> MaterialTheme.shapes.medium
+
         index == 0 -> RoundedCornerShape(
             topStart = mediumCorner,
             topEnd = mediumCorner,
             bottomStart = extraSmallCorner,
-            bottomEnd = extraSmallCorner
+            bottomEnd = extraSmallCorner,
         )
+
         index == size - 1 -> RoundedCornerShape(
             topStart = extraSmallCorner,
             topEnd = extraSmallCorner,
             bottomStart = mediumCorner,
-            bottomEnd = mediumCorner
+            bottomEnd = mediumCorner,
         )
+
         else -> MaterialTheme.shapes.extraSmall
     }
 }

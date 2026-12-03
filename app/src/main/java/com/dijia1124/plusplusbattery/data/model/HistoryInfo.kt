@@ -10,5 +10,5 @@ data class HistoryInfo(
     val uid: Int = 0,
     val date: Long,
     val dateString: String,
-    val cycleCount: String
+    val cycleCount: String,
 )

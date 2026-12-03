@@ -15,7 +15,7 @@ fun CustomSwitch(
     checked: Boolean,
     onCheckedChange: ((Boolean) -> Unit)?,
     modifier: Modifier = Modifier,
-    enabled: Boolean = true
+    enabled: Boolean = true,
 ) {
     Switch(
         checked = checked,
@@ -36,7 +36,7 @@ fun CustomSwitch(
                     modifier = Modifier.size(SwitchDefaults.IconSize),
                 )
             }
-        }
+        },
     )
 }
 

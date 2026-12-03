@@ -19,7 +19,6 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Slider
-import com.dijia1124.plusplusbattery.ui.components.CustomSwitch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -35,17 +34,18 @@ import com.dijia1124.plusplusbattery.ui.components.AppScaffold
 import com.dijia1124.plusplusbattery.ui.components.BackIcon
 import com.dijia1124.plusplusbattery.ui.components.CardGroup
 import com.dijia1124.plusplusbattery.ui.components.CardGroupTitle
+import com.dijia1124.plusplusbattery.ui.components.CustomSwitch
 import com.dijia1124.plusplusbattery.vm.FloatingWindowSettingsViewModel
 
 @Composable
 fun FloatingWindowSettings(
     currentTitle: String,
     navController: NavController,
-    floatingWindowSettingsViewModel: FloatingWindowSettingsViewModel
+    floatingWindowSettingsViewModel: FloatingWindowSettingsViewModel,
 ) {
     AppScaffold(
         currentTitle,
-        navigationIcon = { BackIcon(navController) }
+        navigationIcon = { BackIcon(navController) },
     ) {
         FloatingWindowSettingsContent(floatingWindowSettingsViewModel)
     }
@@ -64,34 +64,40 @@ fun FloatingWindowSettingsContent(floatingWindowSettingsViewModel: FloatingWindo
         "auto" to stringResource(R.string.color_auto),
         "primary" to stringResource(R.string.color_primary),
         "secondary" to stringResource(R.string.color_secondary),
-        "error" to stringResource(R.string.color_error)
+        "error" to stringResource(R.string.color_error),
     )
 
     val backgroundColorOptions = mapOf(
         "auto" to stringResource(R.string.color_auto),
         "primaryContainer" to stringResource(R.string.color_primary_container),
         "secondaryContainer" to stringResource(R.string.color_secondary_container),
-        "errorContainer" to stringResource(R.string.color_error_container)
+        "errorContainer" to stringResource(R.string.color_error_container),
     )
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 8.dp)
+            .padding(horizontal = 8.dp),
     ) {
         CardGroup(
             title = { CardGroupTitle(text = stringResource(R.string.general)) },
             content = listOf(
                 {
                     ListItem(
-                        headlineContent = { Text(text = stringResource(
-                            R.string.opacity,
-                            String.format("%.2f", alpha)
-                        )) },
+                        headlineContent = {
+                            Text(
+                                text = stringResource(
+                                    R.string.opacity,
+                                    String.format("%.2f", alpha),
+                                ),
+                            )
+                        },
                         leadingContent = {
                             Icon(
-                                painter = painterResource(id = R.drawable.opacity_24dp_1f1f1f_fill0_wght400_grad0_opsz24),
+                                painter = painterResource(
+                                    id = R.drawable.opacity_24dp_1f1f1f_fill0_wght400_grad0_opsz24,
+                                ),
                                 contentDescription = null,
                             )
                         },
@@ -101,20 +107,26 @@ fun FloatingWindowSettingsContent(floatingWindowSettingsViewModel: FloatingWindo
                                 onValueChange = { newAlpha ->
                                     floatingWindowSettingsViewModel.setFloatingWindowAlpha(newAlpha)
                                 },
-                                valueRange = 0.0f..1.0f
+                                valueRange = 0.0f..1.0f,
                             )
-                        }
+                        },
                     )
                 },
                 {
                     ListItem(
-                        headlineContent = { Text(text = stringResource(
-                            R.string.size,
-                            String.format("%.2f", size)
-                        )) },
+                        headlineContent = {
+                            Text(
+                                text = stringResource(
+                                    R.string.size,
+                                    String.format("%.2f", size),
+                                ),
+                            )
+                        },
                         leadingContent = {
                             Icon(
-                                painter = painterResource(id = R.drawable.resize_24dp_1f1f1f_fill0_wght400_grad0_opsz24),
+                                painter = painterResource(
+                                    id = R.drawable.resize_24dp_1f1f1f_fill0_wght400_grad0_opsz24,
+                                ),
                                 contentDescription = null,
                             )
                         },
@@ -124,40 +136,52 @@ fun FloatingWindowSettingsContent(floatingWindowSettingsViewModel: FloatingWindo
                                 onValueChange = { newSize ->
                                     floatingWindowSettingsViewModel.setFloatingWindowSize(newSize)
                                 },
-                                valueRange = 0.5f..2.0f
+                                valueRange = 0.5f..2.0f,
                             )
-                        }
+                        },
                     )
                 },
                 {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
-                            painter = painterResource(id = R.drawable.format_color_fill_24dp_1f1f1f_fill0_wght400_grad0_opsz24),
+                            painter = painterResource(
+                                id = R.drawable.format_color_fill_24dp_1f1f1f_fill0_wght400_grad0_opsz24,
+                            ),
                             contentDescription = null,
                             modifier = Modifier.padding(start = 16.dp, end = 16.dp),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Column {
                             Text(
                                 text = stringResource(R.string.background_color),
                                 style = MaterialTheme.typography.bodyLarge,
-                                modifier = Modifier.padding(vertical = 12.dp)
+                                modifier = Modifier.padding(vertical = 12.dp),
                             )
                             LazyRow(
                                 modifier = Modifier
                                     .padding(bottom = 16.dp)
                                     .fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                contentPadding = PaddingValues(end = 16.dp)
+                                contentPadding = PaddingValues(end = 16.dp),
                             ) {
                                 items(backgroundColorOptions.toList()) { (key, name) ->
                                     val isSelected = key == backgroundColorKey
                                     OutlinedCard(
-                                        onClick = { floatingWindowSettingsViewModel.setFloatingWindowBackgroundColor(key) },
+                                        onClick = {
+                                            floatingWindowSettingsViewModel.setFloatingWindowBackgroundColor(key)
+                                        },
                                         border = CardDefaults.outlinedCardBorder(),
                                         colors = CardDefaults.cardColors(
-                                            containerColor = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
-                                            contentColor = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary
+                                            containerColor = if (isSelected) {
+                                                MaterialTheme.colorScheme.primary
+                                            } else {
+                                                MaterialTheme.colorScheme.surface
+                                            },
+                                            contentColor = if (isSelected) {
+                                                MaterialTheme.colorScheme.onPrimary
+                                            } else {
+                                                MaterialTheme.colorScheme.primary
+                                            },
                                         ),
                                     ) {
                                         Text(
@@ -169,8 +193,8 @@ fun FloatingWindowSettingsContent(floatingWindowSettingsViewModel: FloatingWindo
                             }
                         }
                     }
-                }
-            )
+                },
+            ),
         )
         Spacer(modifier = Modifier.height(16.dp))
         CardGroup(
@@ -179,23 +203,25 @@ fun FloatingWindowSettingsContent(floatingWindowSettingsViewModel: FloatingWindo
                 {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
-                            painter = painterResource(id = R.drawable.format_color_text_24dp_1f1f1f_fill0_wght400_grad0_opsz24),
+                            painter = painterResource(
+                                id = R.drawable.format_color_text_24dp_1f1f1f_fill0_wght400_grad0_opsz24,
+                            ),
                             contentDescription = null,
                             modifier = Modifier.padding(start = 16.dp, end = 16.dp),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Column {
                             Text(
                                 text = stringResource(R.string.text_color),
                                 style = MaterialTheme.typography.bodyLarge,
-                                modifier = Modifier.padding(vertical = 12.dp)
+                                modifier = Modifier.padding(vertical = 12.dp),
                             )
                             LazyRow(
                                 modifier = Modifier
                                     .padding(bottom = 16.dp)
                                     .fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                contentPadding = PaddingValues(end = 16.dp)
+                                contentPadding = PaddingValues(end = 16.dp),
                             ) {
                                 items(textColorOptions.toList()) { (key, name) ->
                                     val isSelected = key == textColorKey
@@ -203,13 +229,21 @@ fun FloatingWindowSettingsContent(floatingWindowSettingsViewModel: FloatingWindo
                                         onClick = { floatingWindowSettingsViewModel.setFloatingWindowTextColor(key) },
                                         border = CardDefaults.outlinedCardBorder(),
                                         colors = CardDefaults.cardColors(
-                                            containerColor = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
-                                            contentColor = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary
+                                            containerColor = if (isSelected) {
+                                                MaterialTheme.colorScheme.primary
+                                            } else {
+                                                MaterialTheme.colorScheme.surface
+                                            },
+                                            contentColor = if (isSelected) {
+                                                MaterialTheme.colorScheme.onPrimary
+                                            } else {
+                                                MaterialTheme.colorScheme.primary
+                                            },
                                         ),
                                     ) {
                                         Text(
                                             text = name,
-                                            modifier = Modifier.padding(16.dp)
+                                            modifier = Modifier.padding(16.dp),
                                         )
                                     }
                                 }
@@ -222,7 +256,9 @@ fun FloatingWindowSettingsContent(floatingWindowSettingsViewModel: FloatingWindo
                         headlineContent = { Text(text = stringResource(R.string.font_weight, fontWeight)) },
                         leadingContent = {
                             Icon(
-                                painter = painterResource(id = R.drawable.format_bold_24dp_1f1f1f_fill0_wght400_grad0_opsz24),
+                                painter = painterResource(
+                                    id = R.drawable.format_bold_24dp_1f1f1f_fill0_wght400_grad0_opsz24,
+                                ),
                                 contentDescription = null,
                             )
                         },
@@ -233,9 +269,9 @@ fun FloatingWindowSettingsContent(floatingWindowSettingsViewModel: FloatingWindo
                                     floatingWindowSettingsViewModel.setFloatingWindowFontWeight(newFontWeight.toInt())
                                 },
                                 valueRange = 100f..900f,
-                                steps = 7
+                                steps = 7,
                             )
-                        }
+                        },
                     )
                 },
                 {
@@ -243,17 +279,22 @@ fun FloatingWindowSettingsContent(floatingWindowSettingsViewModel: FloatingWindo
                         headlineContent = { Text(text = stringResource(R.string.text_stroke)) },
                         leadingContent = {
                             Icon(
-                                painter = painterResource(id = R.drawable.border_all_24dp_1f1f1f_fill0_wght400_grad0_opsz24),
+                                painter = painterResource(
+                                    id = R.drawable.border_all_24dp_1f1f1f_fill0_wght400_grad0_opsz24,
+                                ),
                                 contentDescription = null,
                             )
                         },
                         trailingContent = {
-                            val textStrokeEnabled by floatingWindowSettingsViewModel.floatingWindowTextStrokeEnabled.collectAsState()
+                            val textStrokeEnabled by floatingWindowSettingsViewModel.floatingWindowTextStrokeEnabled
+                                .collectAsState()
                             CustomSwitch(
                                 checked = textStrokeEnabled,
-                                onCheckedChange = { floatingWindowSettingsViewModel.setFloatingWindowTextStrokeEnabled(it) }
+                                onCheckedChange = {
+                                    floatingWindowSettingsViewModel.setFloatingWindowTextStrokeEnabled(it)
+                                },
                             )
-                        }
+                        },
                     )
                 },
                 {
@@ -261,31 +302,38 @@ fun FloatingWindowSettingsContent(floatingWindowSettingsViewModel: FloatingWindo
                         headlineContent = { Text(text = stringResource(R.string.text_shadow)) },
                         leadingContent = {
                             Icon(
-                                painter = painterResource(id = R.drawable.shadow_24dp_1f1f1f_fill0_wght400_grad0_opsz24),
+                                painter = painterResource(
+                                    id = R.drawable.shadow_24dp_1f1f1f_fill0_wght400_grad0_opsz24,
+                                ),
                                 contentDescription = null,
                             )
                         },
                         trailingContent = {
-                            val textShadowEnabled by floatingWindowSettingsViewModel.floatingWindowTextShadowEnabled.collectAsState()
+                            val textShadowEnabled by floatingWindowSettingsViewModel.floatingWindowTextShadowEnabled
+                                .collectAsState()
                             CustomSwitch(
                                 checked = textShadowEnabled,
-                                onCheckedChange = { floatingWindowSettingsViewModel.setFloatingWindowTextShadowEnabled(it) }
+                                onCheckedChange = {
+                                    floatingWindowSettingsViewModel.setFloatingWindowTextShadowEnabled(it)
+                                },
                             )
-                        }
+                        },
                     )
-                }
-            )
+                },
+            ),
         )
         Spacer(modifier = Modifier.height(16.dp))
         CardGroup(
-            title = { CardGroupTitle(text = stringResource(R.string.interaction))},
+            title = { CardGroupTitle(text = stringResource(R.string.interaction)) },
             content = listOf(
                 {
                     ListItem(
                         headlineContent = { Text(text = stringResource(R.string.enable_touch)) },
                         leadingContent = {
                             Icon(
-                                painter = painterResource(id = R.drawable.touch_app_24dp_1f1f1f_fill0_wght400_grad0_opsz24),
+                                painter = painterResource(
+                                    id = R.drawable.touch_app_24dp_1f1f1f_fill0_wght400_grad0_opsz24,
+                                ),
                                 contentDescription = null,
                             )
                         },
@@ -294,17 +342,18 @@ fun FloatingWindowSettingsContent(floatingWindowSettingsViewModel: FloatingWindo
                                 checked = touchable,
                                 onCheckedChange = { newTouchable ->
                                     floatingWindowSettingsViewModel.setFloatingWindowTouchable(newTouchable)
-                                }
+                                },
                             )
-                        }
+                        },
                     )
-                }
-            )
+                },
+            ),
         )
         Spacer(modifier = Modifier.height(16.dp))
         Button(
             modifier = Modifier.fillMaxWidth(),
-            onClick = { floatingWindowSettingsViewModel.resetFloatingWindowSettings() }) {
+            onClick = { floatingWindowSettingsViewModel.resetFloatingWindowSettings() },
+        ) {
             Text(text = stringResource(R.string.reset))
         }
     }

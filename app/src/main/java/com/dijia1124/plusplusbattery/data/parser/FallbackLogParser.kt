@@ -13,7 +13,7 @@ class FallbackLogParser : LogParser {
     }
 
     override fun parse(line: String): Map<String, String> {
-         Log.d("FallbackLogParser", "Parsing line")
+        Log.d("FallbackLogParser", "Parsing line")
         // get text after last colon
         val payload = line.substringAfterLast(':').trim()
         return payload

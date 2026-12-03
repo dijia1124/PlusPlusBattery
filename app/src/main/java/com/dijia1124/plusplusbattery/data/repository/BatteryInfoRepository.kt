@@ -8,20 +8,20 @@ import android.net.Uri
 import android.os.BatteryManager
 import android.provider.MediaStore
 import androidx.datastore.preferences.core.edit
-import com.dijia1124.plusplusbattery.data.util.DUAL_BATTERY_KEY
-import com.dijia1124.plusplusbattery.data.util.ESTIMATED_FCC_KEY
-import com.dijia1124.plusplusbattery.data.util.MULTIPLIER_MAGNITUDE_KEY
-import com.dijia1124.plusplusbattery.data.util.MULTIPLY_KEY
 import com.dijia1124.plusplusbattery.R
-import com.dijia1124.plusplusbattery.data.util.calcRawFcc
-import com.dijia1124.plusplusbattery.data.util.calcRawSoh
 import com.dijia1124.plusplusbattery.data.model.BatteryInfo
 import com.dijia1124.plusplusbattery.data.model.BatteryInfoType
 import com.dijia1124.plusplusbattery.data.model.CustomEntry
 import com.dijia1124.plusplusbattery.data.util.CUSTOM_ENTRIES
+import com.dijia1124.plusplusbattery.data.util.DUAL_BATTERY_KEY
+import com.dijia1124.plusplusbattery.data.util.ESTIMATED_FCC_KEY
 import com.dijia1124.plusplusbattery.data.util.IS_CELSIUS
-import com.dijia1124.plusplusbattery.data.util.formatTemperature
+import com.dijia1124.plusplusbattery.data.util.MULTIPLIER_MAGNITUDE_KEY
+import com.dijia1124.plusplusbattery.data.util.MULTIPLY_KEY
+import com.dijia1124.plusplusbattery.data.util.calcRawFcc
+import com.dijia1124.plusplusbattery.data.util.calcRawSoh
 import com.dijia1124.plusplusbattery.data.util.dataStore
+import com.dijia1124.plusplusbattery.data.util.formatTemperature
 import com.dijia1124.plusplusbattery.data.util.formatWithUnit
 import com.dijia1124.plusplusbattery.data.util.getHealthString
 import com.dijia1124.plusplusbattery.data.util.getStatusString
@@ -32,6 +32,10 @@ import com.dijia1124.plusplusbattery.data.util.readBatteryLogMap
 import com.dijia1124.plusplusbattery.data.util.readTermCoeff
 import com.dijia1124.plusplusbattery.data.util.safeRootReadInt
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.io.IOException
+import javax.inject.Inject
+import kotlin.collections.map
+import kotlin.math.pow
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -41,10 +45,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
-import java.io.IOException
-import javax.inject.Inject
-import kotlin.collections.map
-import kotlin.math.pow
 
 private const val BCC_VOLTAGE_0_INDEX = 6
 private const val BCC_VOLTAGE_1_INDEX = 11
@@ -56,12 +56,10 @@ private val OPLUS_TYPES = setOf(
     BatteryInfoType.OPLUS_RAW_SOH, BatteryInfoType.OPLUS_QMAX,
     BatteryInfoType.OPLUS_VBAT_UV, BatteryInfoType.OPLUS_SN,
     BatteryInfoType.OPLUS_MANU_DATE, BatteryInfoType.OPLUS_BATTERY_TYPE,
-    BatteryInfoType.OPLUS_DESIGN_CAPACITY
+    BatteryInfoType.OPLUS_DESIGN_CAPACITY,
 )
 
-class BatteryInfoRepository @Inject constructor(
-    @param:ApplicationContext private val context: Context
-) {
+class BatteryInfoRepository @Inject constructor(@param:ApplicationContext private val context: Context) {
     private val batteryManager get() =
         context.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
     private val settings by lazy { context.dataStore }
@@ -69,8 +67,8 @@ class BatteryInfoRepository @Inject constructor(
     private val calibFlow = settings.data
         .map { prefs ->
             val isMult = prefs[MULTIPLY_KEY] != false
-            val mag    = prefs[MULTIPLIER_MAGNITUDE_KEY] ?: 0
-            if (isMult) 10.0.pow(mag.toDouble()) else 1/10.0.pow(mag.toDouble())
+            val mag = prefs[MULTIPLIER_MAGNITUDE_KEY] ?: 0
+            if (isMult) 10.0.pow(mag.toDouble()) else 1 / 10.0.pow(mag.toDouble())
         }
 
     private val dualBattFlow: Flow<Int> = settings.data
@@ -118,27 +116,27 @@ class BatteryInfoRepository @Inject constructor(
             BatteryInfo(
                 BatteryInfoType.LEVEL,
                 "$level%",
-                false
+                false,
             ),
             BatteryInfo(
                 BatteryInfoType.STATUS,
                 getStatusString(status, context),
-                false
+                false,
             ),
             BatteryInfo(
                 BatteryInfoType.HEALTH,
                 getHealthString(health, context),
-                false
+                false,
             ),
             BatteryInfo(
                 BatteryInfoType.CYCLE_COUNT,
                 cycleCount.toString(),
-                false
+                false,
             ),
             BatteryInfo(
                 BatteryInfoType.TEMP,
                 formatTemperature(temperature, isCelsius),
-                false
+                false,
             ),
         )
     }
@@ -156,7 +154,7 @@ class BatteryInfoRepository @Inject constructor(
             safeRootReadInt("bcc_parms", BCC_VOLTAGE_0_INDEX, {
                 val intent = context.registerReceiver(
                     null,
-                    IntentFilter(Intent.ACTION_BATTERY_CHANGED)
+                    IntentFilter(Intent.ACTION_BATTERY_CHANGED),
                 )
                 intent?.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0) ?: 0
             }) { rootReadFailed = true }
@@ -184,21 +182,24 @@ class BatteryInfoRepository @Inject constructor(
         rootModePower = if (!rootReadFailed) {
             if (isDualBattery()) {
                 (rootModeVoltage0 + rootModeVoltage1) * rootModeCurrent * calibMultiplier / 1000000.0
-            }
-            else {
+            } else {
                 rootModeVoltage0 * rootModeCurrent * calibMultiplier * dualBattMultiplier / 1000000.0
             }
         } else {
             val intent = context.registerReceiver(
                 null,
-                IntentFilter(Intent.ACTION_BATTERY_CHANGED)
+                IntentFilter(Intent.ACTION_BATTERY_CHANGED),
             )
 
-            (batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW)
-                    * dualBattMultiplier
+            (
+                batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW) *
+                    dualBattMultiplier
                     * calibMultiplier
-                    * (intent?.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0)
-                ?: 0) / 1000000.0)
+                    * (
+                        intent?.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0)
+                            ?: 0
+                        ) / 1000000.0
+                )
         }
         val rm = readBatteryInfo("battery_rm")
             ?: context.getString(R.string.unknown)
@@ -219,7 +220,7 @@ class BatteryInfoRepository @Inject constructor(
         val rawSoh = calcRawSoh(
             soh.toIntOrNull() ?: 0,
             vbatUv.toIntOrNull() ?: 0,
-            readTermCoeff(context)
+            readTermCoeff(context),
         ).let { resultValue ->
             if (resultValue < 0.0001f) context.getString(R.string.unknown) else resultValue.toString()
         }
@@ -228,7 +229,7 @@ class BatteryInfoRepository @Inject constructor(
             rawSoh.toFloatOrNull() ?: 0f,
             vbatUv.toIntOrNull() ?: 0,
             readTermCoeff(context),
-            designCapacity.toIntOrNull() ?: 0
+            designCapacity.toIntOrNull() ?: 0,
         ).let { resultValue ->
             if (resultValue == 0) context.getString(R.string.unknown) else resultValue.toString()
         }
@@ -242,60 +243,60 @@ class BatteryInfoRepository @Inject constructor(
             BatteryInfo(
                 BatteryInfoType.VOLTAGE,
                 "$rootModeVoltage0 / $rootModeVoltage1 mV",
-                false
+                false,
             ),
             BatteryInfo(
                 BatteryInfoType.CURRENT,
                 (rootModeCurrent * calibMultiplier).formatWithUnit("mA"),
-                false
+                false,
             ),
             BatteryInfo(
                 BatteryInfoType.POWER,
                 rootModePower.formatWithUnit("W"),
-                false
+                false,
             ),
             BatteryInfo(
                 BatteryInfoType.OPLUS_RM,
-                "$rm mAh"
+                "$rm mAh",
             ),
             BatteryInfo(
                 BatteryInfoType.OPLUS_FCC,
-                "$fcc mAh"
+                "$fcc mAh",
             ),
             BatteryInfo(
                 BatteryInfoType.OPLUS_RAW_FCC,
-                "$rawFcc mAh"
+                "$rawFcc mAh",
             ),
             BatteryInfo(
                 BatteryInfoType.OPLUS_SOH,
-                "$soh %"
+                "$soh %",
             ),
             BatteryInfo(
                 BatteryInfoType.OPLUS_RAW_SOH,
                 rawSoh
                     .toDoubleOrNull()
                     ?.formatWithUnit("%")
-                    ?: rawSoh
+                    ?: rawSoh,
             ),
             BatteryInfo(
                 BatteryInfoType.OPLUS_QMAX,
-                qMax
+                qMax,
             ),
             BatteryInfo(
                 BatteryInfoType.OPLUS_VBAT_UV,
-                "$vbatUv mV"
+                "$vbatUv mV",
             ),
             BatteryInfo(
                 BatteryInfoType.OPLUS_SN,
-                sn
+                sn,
             ),
             BatteryInfo(
                 BatteryInfoType.OPLUS_MANU_DATE,
-                batManDate
+                batManDate,
             ),
             BatteryInfo(
                 BatteryInfoType.OPLUS_BATTERY_TYPE,
-                battType
+                battType,
             ),
             BatteryInfo(
                 BatteryInfoType.OPLUS_DESIGN_CAPACITY,
@@ -316,45 +317,44 @@ class BatteryInfoRepository @Inject constructor(
         listOf(
             BatteryInfo(BatteryInfoType.VOLTAGE, "$voltage mV", false),
             BatteryInfo(BatteryInfoType.CURRENT, current.formatWithUnit("mA"), false),
-            BatteryInfo(BatteryInfoType.POWER, power.formatWithUnit("W"), false)
+            BatteryInfo(BatteryInfoType.POWER, power.formatWithUnit("W"), false),
         )
     }
 
-    suspend fun getEstimatedFcc(savedEstimatedFcc: String): BatteryInfo =
-        withContext(Dispatchers.IO) {
-            val calibMultiplier = calibFlow.first()
-            val currentNow =
-                batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW) * calibMultiplier
-            val batteryLevel =
-                batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
+    suspend fun getEstimatedFcc(savedEstimatedFcc: String): BatteryInfo = withContext(Dispatchers.IO) {
+        val calibMultiplier = calibFlow.first()
+        val currentNow =
+            batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW) * calibMultiplier
+        val batteryLevel =
+            batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
 
-            if (kotlin.math.abs(currentNow) <= CURRENT_FULL_IN_MA && batteryLevel == 100) {
-                val chargeCounter =
-                    batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER)
-                val fullChargeCapacity = (chargeCounter / (batteryLevel / 100.0)).toInt() / 1000
-                if (fullChargeCapacity > 0) {
-                    context.dataStore.edit { prefs ->
-                        prefs[ESTIMATED_FCC_KEY] = fullChargeCapacity
-                    }
+        if (kotlin.math.abs(currentNow) <= CURRENT_FULL_IN_MA && batteryLevel == 100) {
+            val chargeCounter =
+                batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER)
+            val fullChargeCapacity = (chargeCounter / (batteryLevel / 100.0)).toInt() / 1000
+            if (fullChargeCapacity > 0) {
+                context.dataStore.edit { prefs ->
+                    prefs[ESTIMATED_FCC_KEY] = fullChargeCapacity
                 }
             }
-            var estimatedFcc = context.getString(R.string.estimating_full_charge_capacity)
-
-            if (savedEstimatedFcc != context.getString(R.string.estimating_full_charge_capacity)) {
-                estimatedFcc = savedEstimatedFcc
-                BatteryInfo(
-                    BatteryInfoType.EST_FCC,
-                    "$estimatedFcc mAh",
-                    false
-                )
-            } else {
-                BatteryInfo(
-                    BatteryInfoType.EST_FCC,
-                    estimatedFcc,
-                    false
-                )
-            }
         }
+        var estimatedFcc = context.getString(R.string.estimating_full_charge_capacity)
+
+        if (savedEstimatedFcc != context.getString(R.string.estimating_full_charge_capacity)) {
+            estimatedFcc = savedEstimatedFcc
+            BatteryInfo(
+                BatteryInfoType.EST_FCC,
+                "$estimatedFcc mAh",
+                false,
+            )
+        } else {
+            BatteryInfo(
+                BatteryInfoType.EST_FCC,
+                estimatedFcc,
+                false,
+            )
+        }
+    }
 
     val customEntries: Flow<List<CustomEntry>> = settings.data
         .map { prefs ->
@@ -387,7 +387,7 @@ class BatteryInfoRepository @Inject constructor(
                         append(scaled)
                         if (entry.unit.isNotBlank()) append(' ').append(entry.unit)
                     },
-                    customTitle  = resolveTitle(context, entry.title),
+                    customTitle = resolveTitle(context, entry.title),
                 )
             }
         }.awaitAll()
@@ -395,9 +395,8 @@ class BatteryInfoRepository @Inject constructor(
 
     suspend fun exportEntriesToDownloads(
         ctx: Context,
-        fileName: String = "battery_entries_${System.currentTimeMillis()}.json"
+        fileName: String = "battery_entries_${System.currentTimeMillis()}.json",
     ): Uri = withContext(Dispatchers.IO) {
-
         val json = Json.encodeToString(customEntries.first())
 
         val values = ContentValues().apply {
@@ -412,7 +411,8 @@ class BatteryInfoRepository @Inject constructor(
 
         resolver.openOutputStream(uri).use { it?.write(json.toByteArray()) }
 
-        values.clear(); values.put(MediaStore.Downloads.IS_PENDING, 0)
+        values.clear()
+        values.put(MediaStore.Downloads.IS_PENDING, 0)
         resolver.update(uri, values, null, null)
 
         uri
@@ -442,14 +442,13 @@ class BatteryInfoRepository @Inject constructor(
     }
 
     private val titleResMap = mapOf(
-        "cycle_count"        to R.string.battery_cycle_count,
-        "charge_full"        to R.string.full_charge_capacity,
+        "cycle_count" to R.string.battery_cycle_count,
+        "charge_full" to R.string.full_charge_capacity,
         "charge_full_design" to R.string.design_capacity,
         // modify this after presets are changed
     )
 
-    private fun resolveTitle(ctx: Context, key: String): String =
-        titleResMap[key]?.let(ctx::getString) ?: key
+    private fun resolveTitle(ctx: Context, key: String): String = titleResMap[key]?.let(ctx::getString) ?: key
 
     suspend fun importPreset(ctx: Context, name: String) = withContext(Dispatchers.IO) {
         val json = ctx.assets.open("profiles/$name.json").bufferedReader().readText()

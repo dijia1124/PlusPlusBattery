@@ -13,24 +13,24 @@ import com.dijia1124.plusplusbattery.data.repository.HistoryInfoRepository
 import com.dijia1124.plusplusbattery.data.repository.PrefsRepository
 import com.dijia1124.plusplusbattery.data.util.saveCycleCountToHistory
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import javax.inject.Inject
 
 @HiltViewModel
 class BatteryInfoViewModel @Inject constructor(
     application: Application,
     private val batteryInfoRepository: BatteryInfoRepository = BatteryInfoRepository(
-        application
+        application,
     ),
     private val prefsRepo: PrefsRepository = PrefsRepository(application),
     private val historyInfoRepository: HistoryInfoRepository = HistoryInfoRepository(
-        application
-    )
+        application,
+    ),
 ) : AndroidViewModel(application) {
     private val context = application.applicationContext
 
@@ -76,11 +76,9 @@ class BatteryInfoViewModel @Inject constructor(
         batteryInfoRepository.customEntries
             .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
-    suspend fun addCustomEntry(entry: CustomEntry) =
-        batteryInfoRepository.addCustomEntry(entry)
+    suspend fun addCustomEntry(entry: CustomEntry) = batteryInfoRepository.addCustomEntry(entry)
 
-    suspend fun removeCustomEntry(path: String) =
-        batteryInfoRepository.removeCustomEntry(path)
+    suspend fun removeCustomEntry(path: String) = batteryInfoRepository.removeCustomEntry(path)
 
     suspend fun getDisplayBatteryInfo(): List<BatteryInfo> = withContext(Dispatchers.IO) {
         val isRoot = isRootMode.value
@@ -92,15 +90,14 @@ class BatteryInfoViewModel @Inject constructor(
         saveCycleCountToHistory(context, historyInfoRepository)
     }
 
-    fun exportEntries(context: Context, onDone: (Uri) -> Unit) =
-        viewModelScope.launch {
-            try {
-                val uri = batteryInfoRepository.exportEntriesToDownloads(context)
-                onDone(uri)
-            } catch (e: Exception) {
-                onDone(Uri.EMPTY)
-            }
+    fun exportEntries(context: Context, onDone: (Uri) -> Unit) = viewModelScope.launch {
+        try {
+            val uri = batteryInfoRepository.exportEntriesToDownloads(context)
+            onDone(uri)
+        } catch (e: Exception) {
+            onDone(Uri.EMPTY)
         }
+    }
 
     fun importJsonFromUri(uri: Uri) = viewModelScope.launch {
         batteryInfoRepository.importFromUri(getApplication(), uri)

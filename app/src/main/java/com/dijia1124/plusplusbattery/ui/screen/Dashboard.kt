@@ -5,8 +5,8 @@ import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
@@ -29,14 +29,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.TextField
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -46,45 +43,46 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.delay
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.contentColorFor
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
-import com.dijia1124.plusplusbattery.data.model.BatteryInfo
-import com.dijia1124.plusplusbattery.vm.BatteryInfoViewModel
 import com.dijia1124.plusplusbattery.R
+import com.dijia1124.plusplusbattery.data.model.BatteryInfo
 import com.dijia1124.plusplusbattery.data.model.BatteryInfoType
 import com.dijia1124.plusplusbattery.data.model.CustomEntry
 import com.dijia1124.plusplusbattery.data.util.getBoolString
@@ -94,13 +92,20 @@ import com.dijia1124.plusplusbattery.ui.components.CardWithPowerChart
 import com.dijia1124.plusplusbattery.ui.components.PowerDataPoint
 import com.dijia1124.plusplusbattery.ui.components.getListItemShape
 import com.dijia1124.plusplusbattery.ui.components.showRootDeniedToast
+import com.dijia1124.plusplusbattery.vm.BatteryInfoViewModel
 import com.dijia1124.plusplusbattery.vm.SettingsViewModel
-import kotlinx.coroutines.launch
 import java.text.NumberFormat
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun Dashboard(hasRoot: Boolean, currentTitle: String, batteryInfoViewModel: BatteryInfoViewModel, settingsViewModel: SettingsViewModel) {
+fun Dashboard(
+    hasRoot: Boolean,
+    currentTitle: String,
+    batteryInfoViewModel: BatteryInfoViewModel,
+    settingsViewModel: SettingsViewModel,
+) {
     AppScaffold(title = currentTitle, isTopLevel = true)
     {
         DashBoardContent(hasRoot, batteryInfoViewModel, settingsViewModel)
@@ -114,44 +119,39 @@ fun NormalBatteryCard(info: BatteryInfo) {
         Text(
             text = info.value,
             style = MaterialTheme.typography.bodyLarge,
-            fontWeight = FontWeight.Bold
+            fontWeight = FontWeight.Bold,
         )
     }
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun BatteryCardWithButton(
-    info: BatteryInfo,
-    icon: ImageVector,
-    contentDescription: String,
-    onClick: () -> Unit
-) {
+fun BatteryCardWithButton(info: BatteryInfo, icon: ImageVector, contentDescription: String, onClick: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(
             modifier = Modifier
                 .weight(1f)
-                .padding(horizontal = 4.dp)
+                .padding(horizontal = 4.dp),
         ) {
             Text(
                 text = info.customTitle ?: stringResource(info.type.titleRes),
                 style = MaterialTheme.typography.bodyMedium,
                 maxLines = 2,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = info.value,
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Bold,
                 maxLines = 2,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis,
             )
         }
         Box(modifier = Modifier.padding(horizontal = 4.dp)) {
             FilledTonalIconButton(
                 onClick = onClick,
                 modifier = Modifier.size(36.dp),
-                shapes = IconButtonDefaults.shapes()
+                shapes = IconButtonDefaults.shapes(),
             ) {
                 Icon(icon, contentDescription = contentDescription, modifier = Modifier.size(18.dp))
             }
@@ -160,28 +160,22 @@ fun BatteryCardWithButton(
 }
 
 @Composable
-fun BatteryCardWithInfo(
-    info: BatteryInfo,
-    onShowInfo: () -> Unit
-) {
+fun BatteryCardWithInfo(info: BatteryInfo, onShowInfo: () -> Unit) {
     BatteryCardWithButton(
         info = info,
         icon = ImageVector.vectorResource(id = R.drawable.info_24dp_1f1f1f_fill0_wght400_grad0_opsz24),
         contentDescription = "Show Info",
-        onClick = onShowInfo
+        onClick = onShowInfo,
     )
 }
 
 @Composable
-fun BatteryCardWithSwap(
-    info: BatteryInfo,
-    onSwap: () -> Unit
-) {
+fun BatteryCardWithSwap(info: BatteryInfo, onSwap: () -> Unit) {
     BatteryCardWithButton(
         info = info,
         icon = ImageVector.vectorResource(id = R.drawable.swap_horiz_24dp_1f1f1f_fill0_wght400_grad0_opsz24),
         contentDescription = "Swap Unit",
-        onClick = onSwap
+        onClick = onSwap,
     )
 }
 
@@ -193,7 +187,7 @@ fun BatteryCardWithCalibration(
     isRootMode: Boolean,
     context: Context,
     onToggleDualBat: () -> Unit,
-    onShowMultiplierDialog: () -> Unit
+    onShowMultiplierDialog: () -> Unit,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(modifier = Modifier.padding(horizontal = 4.dp)) {
@@ -207,12 +201,12 @@ fun BatteryCardWithCalibration(
             FilledTonalIconButton(
                 onClick = onShowMultiplierDialog,
                 modifier = Modifier.size(36.dp),
-                shapes = IconButtonDefaults.shapes()
+                shapes = IconButtonDefaults.shapes(),
             ) {
                 Icon(
                     ImageVector.vectorResource(id = R.drawable.edit_24dp_1f1f1f_fill0_wght400_grad0_opsz24),
                     contentDescription = "Calibrate",
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(18.dp),
                 )
             }
         }
@@ -224,19 +218,21 @@ fun BatteryCardWithCalibration(
                     Text(
                         text = getBoolString(isDualBatt, context),
                         style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
                     )
                 }
                 Box(modifier = Modifier.padding(horizontal = 4.dp)) {
                     FilledTonalIconButton(
                         onClick = onToggleDualBat,
                         modifier = Modifier.size(36.dp),
-                        shapes = IconButtonDefaults.shapes()
+                        shapes = IconButtonDefaults.shapes(),
                     ) {
                         Icon(
-                            ImageVector.vectorResource(id = R.drawable.swap_horiz_24dp_1f1f1f_fill0_wght400_grad0_opsz24),
+                            ImageVector.vectorResource(
+                                id = R.drawable.swap_horiz_24dp_1f1f1f_fill0_wght400_grad0_opsz24,
+                            ),
                             contentDescription = "Toggle Dual Battery",
-                            modifier = Modifier.size(18.dp)
+                            modifier = Modifier.size(18.dp),
                         )
                     }
                 }
@@ -247,10 +243,7 @@ fun BatteryCardWithCalibration(
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun BatteryCardWithCoeffTable(
-    info: BatteryInfo,
-    onShowInfo: () -> Unit
-) {
+fun BatteryCardWithCoeffTable(info: BatteryInfo, onShowInfo: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(modifier = Modifier.padding(horizontal = 4.dp)) {
             Text(text = stringResource(id = info.type.titleRes), style = MaterialTheme.typography.bodyMedium)
@@ -261,12 +254,12 @@ fun BatteryCardWithCoeffTable(
             FilledTonalIconButton(
                 onClick = onShowInfo,
                 modifier = Modifier.size(36.dp),
-                shapes = IconButtonDefaults.shapes()
+                shapes = IconButtonDefaults.shapes(),
             ) {
                 Icon(
                     ImageVector.vectorResource(id = R.drawable.info_24dp_1f1f1f_fill0_wght400_grad0_opsz24),
                     contentDescription = "Show TermCoeff Table",
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(18.dp),
                 )
             }
         }
@@ -281,16 +274,17 @@ fun CycleCountDialog(onDismiss: () -> Unit) {
         text = {
             Text(
                 text = stringResource(R.string.battery_cycle_count_info),
-                style = MaterialTheme.typography.bodyMedium
+                style = MaterialTheme.typography.bodyMedium,
             )
         },
         confirmButton = {
             Button(onClick = onDismiss) {
                 Text(stringResource(R.string.close))
             }
-        }
+        },
     )
 }
+
 @Composable
 fun EstFccInfoDialog(onDismiss: () -> Unit) {
     AlertDialog(
@@ -300,7 +294,7 @@ fun EstFccInfoDialog(onDismiss: () -> Unit) {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 Text(
                     text = stringResource(R.string.estimated_fcc_info),
-                    style = MaterialTheme.typography.bodyMedium
+                    style = MaterialTheme.typography.bodyMedium,
                 )
             }
         },
@@ -308,7 +302,7 @@ fun EstFccInfoDialog(onDismiss: () -> Unit) {
             Button(onClick = onDismiss) {
                 Text(stringResource(R.string.close))
             }
-        }
+        },
     )
 }
 
@@ -320,14 +314,14 @@ fun WrongVoltageDialog(onDismiss: () -> Unit) {
         text = {
             Text(
                 text = stringResource(R.string.wrong_battery_voltage_info),
-                style = MaterialTheme.typography.bodyMedium
+                style = MaterialTheme.typography.bodyMedium,
             )
         },
         confirmButton = {
             Button(onClick = onDismiss) {
                 Text(stringResource(R.string.close))
             }
-        }
+        },
     )
 }
 
@@ -339,19 +333,23 @@ fun CoeffTableDialog(infoText: String, onDismiss: () -> Unit) {
         text = {
             Text(
                 text = infoText,
-                style = MaterialTheme.typography.bodyMedium
+                style = MaterialTheme.typography.bodyMedium,
             )
         },
         confirmButton = {
             Button(onClick = onDismiss) {
                 Text(stringResource(R.string.close))
             }
-        }
+        },
     )
 }
 
 @Composable
-fun DashBoardContent(hasRoot: Boolean, batteryInfoViewModel: BatteryInfoViewModel, settingsViewModel: SettingsViewModel) {
+fun DashBoardContent(
+    hasRoot: Boolean,
+    batteryInfoViewModel: BatteryInfoViewModel,
+    settingsViewModel: SettingsViewModel,
+) {
     val listState = rememberLazyListState()
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
@@ -404,10 +402,10 @@ fun DashBoardContent(hasRoot: Boolean, batteryInfoViewModel: BatteryInfoViewMode
 
     Box(modifier = Modifier.fillMaxSize()) {
         Box(modifier = Modifier.padding(horizontal = 8.dp)) {
-            LazyColumn (
+            LazyColumn(
                 state = listState,
-                modifier = Modifier.fillMaxWidth()
-            ){
+                modifier = Modifier.fillMaxWidth(),
+            ) {
                 items(batteryInfoList.size) { index ->
                     val info = batteryInfoList[index]
                     val cardShape = getListItemShape(index = index, size = batteryInfoList.size)
@@ -417,25 +415,27 @@ fun DashBoardContent(hasRoot: Boolean, batteryInfoViewModel: BatteryInfoViewMode
                             .fillMaxWidth()
                             .padding(vertical = 1.dp),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                        shape = cardShape
+                        shape = cardShape,
                     ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(8.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
                             when (batteryInfoList[index].type) {
                                 BatteryInfoType.CYCLE_COUNT -> BatteryCardWithInfo(
                                     info = info,
-                                    onShowInfo = { showCycleCountDialog = true}
+                                    onShowInfo = { showCycleCountDialog = true },
                                 )
+
                                 BatteryInfoType.TEMP -> BatteryCardWithSwap(
                                     info = info,
                                     onSwap = {
                                         settingsViewModel.setIsCelsius(!isCelsius)
-                                    }
+                                    },
                                 )
+
                                 BatteryInfoType.POWER -> CardWithPowerChart(
                                     info = info,
                                     powerData = powerDataPoints.toList(),
@@ -447,24 +447,29 @@ fun DashBoardContent(hasRoot: Boolean, batteryInfoViewModel: BatteryInfoViewMode
                                     isCelsius = isCelsius,
                                     onChartExpand = {
                                         settingsViewModel.setPowerChartExpanded(!isPowerChartExpanded)
-                                    }
+                                    },
                                 )
+
                                 BatteryInfoType.CURRENT -> BatteryCardWithCalibration(
                                     info = info,
                                     isDualBatt = isDualBatt,
                                     isRootMode = isRootMode,
                                     context = context,
                                     onToggleDualBat = { batteryInfoViewModel.setDualBatt(!isDualBatt) },
-                                    onShowMultiplierDialog = { showMultiplierDialog = true }
+                                    onShowMultiplierDialog = { showMultiplierDialog = true },
                                 )
+
                                 BatteryInfoType.VOLTAGE -> BatteryCardWithInfo(
                                     info = info,
-                                    onShowInfo = { showWrongVoltageDialog = true }
+                                    onShowInfo = { showWrongVoltageDialog = true },
                                 )
-                                BatteryInfoType.OPLUS_RAW_FCC, BatteryInfoType.OPLUS_RAW_SOH -> BatteryCardWithCoeffTable(
+
+                                BatteryInfoType.OPLUS_RAW_FCC,
+                                BatteryInfoType.OPLUS_RAW_SOH,
+                                -> BatteryCardWithCoeffTable(
                                     info = info,
                                     onShowInfo = {
-                                        coroutineScope.launch{
+                                        coroutineScope.launch {
                                             val list = readTermCoeff(context)
                                             coeffDialogText = buildString {
                                                 append(context.getString(R.string.raw_fcc_soh_calc_intro))
@@ -475,16 +480,22 @@ fun DashBoardContent(hasRoot: Boolean, batteryInfoViewModel: BatteryInfoViewMode
                                                 if (list.isEmpty()) {
                                                     append(context.getString(R.string.offset_table_not_found))
                                                 }
-                                                append(context.getString(R.string.unknown_due_to_fcc_equals_design_capacity))
+                                                append(
+                                                    context.getString(
+                                                        R.string.unknown_due_to_fcc_equals_design_capacity,
+                                                    ),
+                                                )
                                             }
                                             showCoeffDialog = true
                                         }
-                                    }
+                                    },
                                 )
+
                                 BatteryInfoType.EST_FCC -> BatteryCardWithInfo(
                                     info = info,
-                                    onShowInfo = { showEstFccDialog = true }
+                                    onShowInfo = { showEstFccDialog = true },
                                 )
+
                                 else -> NormalBatteryCard(info)
                             }
                         }
@@ -510,7 +521,7 @@ fun DashBoardContent(hasRoot: Boolean, batteryInfoViewModel: BatteryInfoViewMode
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .padding(horizontal = 16.dp, vertical = 8.dp)
-                    .windowInsetsPadding(WindowInsets.navigationBars)
+                    .windowInsetsPadding(WindowInsets.navigationBars),
             )
         }
     }
@@ -544,13 +555,13 @@ fun DashBoardContent(hasRoot: Boolean, batteryInfoViewModel: BatteryInfoViewMode
             onDismissRequest = { showMultiplierDialog = false },
             title = { Text(stringResource(R.string.calibrate_via_multiplier)) },
             text = {
-                Column (modifier = Modifier.verticalScroll(rememberScrollState())) {
+                Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                     Text(stringResource(R.string.battery_current_info))
                     MultiplierSelector(
                         isMultiply = isMultiply,
                         onMultiplyChange = { batteryInfoViewModel.setMultiplierPrefs(it, selectedMagnitude) },
                         selectedMagnitude = selectedMagnitude,
-                        onMagnitudeChange = { batteryInfoViewModel.setMultiplierPrefs(isMultiply, it) }
+                        onMagnitudeChange = { batteryInfoViewModel.setMultiplierPrefs(isMultiply, it) },
                     )
                 }
             },
@@ -566,8 +577,7 @@ fun DashBoardContent(hasRoot: Boolean, batteryInfoViewModel: BatteryInfoViewMode
                 }) {
                     Text(stringResource(R.string.reset))
                 }
-
-            }
+            },
         )
     }
 }
@@ -578,7 +588,7 @@ fun MultiplierSelector(
     isMultiply: Boolean,
     onMultiplyChange: (Boolean) -> Unit,
     selectedMagnitude: Int,
-    onMagnitudeChange: (Int) -> Unit
+    onMagnitudeChange: (Int) -> Unit,
 ) {
     val magnitudeOptions = listOf(0, 1, 2, 3, 4, 5, 6, 7, 8, 9) // 10, 100, 1000, 10000 etc
     val label = if (isMultiply) stringResource(R.string.multiply) else stringResource(R.string.divide)
@@ -598,7 +608,7 @@ fun MultiplierSelector(
         // Choose multiplier in dropdown menu
         ExposedDropdownMenuBox(
             expanded = isExpanded,
-            onExpandedChange = { isExpanded = it }
+            onExpandedChange = { isExpanded = it },
         ) {
             TextField(
                 modifier = Modifier
@@ -614,7 +624,7 @@ fun MultiplierSelector(
             )
             ExposedDropdownMenu(
                 expanded = isExpanded,
-                onDismissRequest = { isExpanded = false }
+                onDismissRequest = { isExpanded = false },
             ) {
                 magnitudeOptions.forEach { option ->
                     DropdownMenuItem(
@@ -634,32 +644,34 @@ fun MultiplierSelector(
 @Composable
 fun AddFieldDialog(
     existingPaths: Set<String>,
-    onAdd: (String,String,String,Int) -> Unit,
+    onAdd: (String, String, String, Int) -> Unit,
     onDismiss: () -> Unit,
-    defaultPath:  String = "",
+    defaultPath: String = "",
     defaultTitle: String = "",
-    defaultUnit:  String = "",
-    defaultScale: Int    = 0
+    defaultUnit: String = "",
+    defaultScale: Int = 0,
 ) {
-    var path  by rememberSaveable { mutableStateOf(defaultPath)  }
+    var path by rememberSaveable { mutableStateOf(defaultPath) }
     var title by rememberSaveable { mutableStateOf(defaultTitle) }
-    var unit  by rememberSaveable { mutableStateOf(defaultUnit)  }
+    var unit by rememberSaveable { mutableStateOf(defaultUnit) }
     var scale by rememberSaveable { mutableIntStateOf(defaultScale) }
 
-    val editing         = defaultPath.isNotEmpty()
+    val editing = defaultPath.isNotEmpty()
     val pathIsDuplicate = path in existingPaths && path != defaultPath
     val scaleOptions = listOf(0, -3, 3)
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (editing) stringResource(R.string.edit_custom_entry) else stringResource(R.string.add_custom_entry)) },
+        title = {
+            Text(if (editing) stringResource(R.string.edit_custom_entry) else stringResource(R.string.add_custom_entry))
+        },
         text = {
             Column(
-                modifier = Modifier.verticalScroll(rememberScrollState())
+                modifier = Modifier.verticalScroll(rememberScrollState()),
             ) {
-                OutlinedTextField(path,  { path = it }, label = { Text(stringResource(R.string.path_sys)) })
+                OutlinedTextField(path, { path = it }, label = { Text(stringResource(R.string.path_sys)) })
                 OutlinedTextField(title, { title = it }, label = { Text(stringResource(R.string.title)) })
-                OutlinedTextField(unit,  { unit  = it }, label = { Text(stringResource(R.string.unit_optional)) })
+                OutlinedTextField(unit, { unit = it }, label = { Text(stringResource(R.string.unit_optional)) })
 
                 Spacer(Modifier.height(12.dp))
                 Text(stringResource(R.string.scale), style = MaterialTheme.typography.bodyMedium)
@@ -667,8 +679,8 @@ fun AddFieldDialog(
                     scaleOptions.forEach {
                         FilterChip(
                             selected = (scale == it),
-                            onClick  = { scale = it },
-                            label    = { Text("10^$it") }
+                            onClick = { scale = it },
+                            label = { Text("10^$it") },
                         )
                         Spacer(Modifier.width(8.dp))
                     }
@@ -681,19 +693,16 @@ fun AddFieldDialog(
                 onClick = {
                     onAdd(path, title.ifBlank { path.substringAfterLast('/') }, unit, scale)
                     onDismiss()
-                }
+                },
             ) { Text(if (pathIsDuplicate) stringResource(R.string.existed) else stringResource(R.string.save)) }
         },
-        dismissButton = { Button(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
+        dismissButton = { Button(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun ManageEntriesDialog(
-    viewModel: BatteryInfoViewModel,
-    onDismiss: () -> Unit
-) {
+fun ManageEntriesDialog(viewModel: BatteryInfoViewModel, onDismiss: () -> Unit) {
     var context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     val entries by viewModel.customEntries.collectAsState()
@@ -709,15 +718,21 @@ fun ManageEntriesDialog(
                 coroutineScope.launch {
                     try {
                         viewModel.importJsonFromUri(it)
-                        Toast.makeText(context,
-                            context.getString(R.string.imported), Toast.LENGTH_SHORT).show()
+                        Toast.makeText(
+                            context,
+                            context.getString(R.string.imported),
+                            Toast.LENGTH_SHORT,
+                        ).show()
                     } catch (e: Exception) {
-                        Toast.makeText(context,
-                            context.getString(R.string.import_failed, e.message), Toast.LENGTH_LONG).show()
+                        Toast.makeText(
+                            context,
+                            context.getString(R.string.import_failed, e.message),
+                            Toast.LENGTH_LONG,
+                        ).show()
                     }
                 }
             }
-        }
+        },
     )
 
     AlertDialog(
@@ -726,17 +741,23 @@ fun ManageEntriesDialog(
             Button(
                 onClick = {
                     viewModel.exportEntries(context) { uri ->
-                        if (uri != Uri.EMPTY)
-                            Toast.makeText(context,
-                                context.getString(R.string.saved_to_downloads), Toast.LENGTH_SHORT).show()
-                        else
-                            Toast.makeText(context,
-                                context.getString(R.string.export_failed), Toast.LENGTH_SHORT).show()
+                        if (uri != Uri.EMPTY) {
+                            Toast.makeText(
+                                context,
+                                context.getString(R.string.saved_to_downloads),
+                                Toast.LENGTH_SHORT,
+                            ).show()
+                        } else {
+                            Toast.makeText(
+                                context,
+                                context.getString(R.string.export_failed),
+                                Toast.LENGTH_SHORT,
+                            ).show()
+                        }
                     }
-                }
+                },
             ) {
-                Text(
-                    text = stringResource(R.string.export_profile))
+                Text(text = stringResource(R.string.export_profile))
             }
             Button(onClick = onDismiss) {
                 Text(stringResource(R.string.close))
@@ -745,13 +766,13 @@ fun ManageEntriesDialog(
         confirmButton = {
             Button(
                 modifier = Modifier.fillMaxWidth(),
-                onClick = { launcher.launch(arrayOf("application/json")) }
+                onClick = { launcher.launch(arrayOf("application/json")) },
             ) {
                 Text(stringResource(R.string.import_profile))
             }
             Button(
                 modifier = Modifier.fillMaxWidth(),
-                onClick = { showAdd = true }
+                onClick = { showAdd = true },
             ) {
                 Text(stringResource(R.string.add))
             }
@@ -761,7 +782,7 @@ fun ManageEntriesDialog(
             Column {
                 ExposedDropdownMenuBox(
                     expanded = expanded,
-                    onExpandedChange = { expanded = !expanded }
+                    onExpandedChange = { expanded = !expanded },
                 ) {
                     TextField(
                         value = stringResource(R.string.choose_from_presets),
@@ -770,11 +791,11 @@ fun ManageEntriesDialog(
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .menuAnchor()
+                            .menuAnchor(),
                     )
                     ExposedDropdownMenu(
                         expanded = expanded,
-                        onDismissRequest = { expanded = false }
+                        onDismissRequest = { expanded = false },
                     ) {
                         presets.forEach { preset ->
                             DropdownMenuItem(
@@ -786,10 +807,10 @@ fun ManageEntriesDialog(
                                         Toast.makeText(
                                             context,
                                             context.getString(R.string.preset_imported, preset),
-                                            Toast.LENGTH_SHORT
+                                            Toast.LENGTH_SHORT,
                                         ).show()
                                     }
-                                }
+                                },
                             )
                         }
                     }
@@ -803,7 +824,7 @@ fun ManageEntriesDialog(
                             Modifier
                                 .fillMaxWidth()
                                 .padding(vertical = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Column(Modifier.weight(1f)) {
                                 Text(entry.title, style = MaterialTheme.typography.bodyMedium)
@@ -811,9 +832,14 @@ fun ManageEntriesDialog(
                             }
                             FilledTonalIconButton(
                                 onClick = { entryEditing = entry },
-                                shapes = IconButtonDefaults.shapes()
+                                shapes = IconButtonDefaults.shapes(),
                             ) {
-                                Icon(ImageVector.vectorResource(id = R.drawable.edit_24dp_1f1f1f_fill0_wght400_grad0_opsz24), "Edit")
+                                Icon(
+                                    ImageVector.vectorResource(
+                                        id = R.drawable.edit_24dp_1f1f1f_fill0_wght400_grad0_opsz24,
+                                    ),
+                                    "Edit",
+                                )
                             }
                             FilledTonalIconButton(
                                 onClick = {
@@ -821,9 +847,14 @@ fun ManageEntriesDialog(
                                         viewModel.removeCustomEntry(entry.path)
                                     }
                                 },
-                                shapes = IconButtonDefaults.shapes()
+                                shapes = IconButtonDefaults.shapes(),
                             ) {
-                                Icon(ImageVector.vectorResource(id = R.drawable.delete_24dp_1f1f1f_fill0_wght400_grad0_opsz24), contentDescription = "Remove")
+                                Icon(
+                                    ImageVector.vectorResource(
+                                        id = R.drawable.delete_24dp_1f1f1f_fill0_wght400_grad0_opsz24,
+                                    ),
+                                    contentDescription = "Remove",
+                                )
                             }
                         }
                     }
@@ -832,7 +863,7 @@ fun ManageEntriesDialog(
                     }
                 }
             }
-        }
+        },
     )
     if (showAdd || entryEditing != null) {
         val init = entryEditing
@@ -845,11 +876,12 @@ fun ManageEntriesDialog(
             },
             onDismiss = {
                 showAdd = false
-                entryEditing = null},
-            defaultPath  = init?.path  ?: "",
+                entryEditing = null
+            },
+            defaultPath = init?.path ?: "",
             defaultTitle = init?.title ?: "",
-            defaultUnit  = init?.unit  ?: "",
-            defaultScale = init?.scale ?: 0
+            defaultUnit = init?.unit ?: "",
+            defaultScale = init?.scale ?: 0,
         )
     }
 }
@@ -858,7 +890,7 @@ private fun collectPowerDataForChart(
     displayList: List<BatteryInfo>,
     powerDataPoints: MutableList<PowerDataPoint>,
     chartStartTime: Long,
-    maxDataPoints: Int = 36000
+    maxDataPoints: Int = 36000,
 ) {
     val powerInfo = displayList.find { it.type == BatteryInfoType.POWER }
     val tempInfo = displayList.find { it.type == BatteryInfoType.TEMP }
@@ -870,11 +902,13 @@ private fun collectPowerDataForChart(
             val tempValue = tempInfo?.value?.let { nf.parse(it)?.toFloat() } ?: 0f
             val currentTime = System.currentTimeMillis()
 
-            powerDataPoints.add(PowerDataPoint(
-                timestamp = currentTime - chartStartTime,
-                power = kotlin.math.abs(powerValue),
-                temperature = tempValue
-            ))
+            powerDataPoints.add(
+                PowerDataPoint(
+                    timestamp = currentTime - chartStartTime,
+                    power = kotlin.math.abs(powerValue),
+                    temperature = tempValue,
+                ),
+            )
 
             // Keep only last N data points
             if (powerDataPoints.size > maxDataPoints) {
@@ -894,25 +928,33 @@ fun ExpandableFab(
     context: Context,
     batteryInfoViewModel: BatteryInfoViewModel,
     onToggleRootMode: (Boolean) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     var showMgr by remember { mutableStateOf(false) }
     var isExpanded by remember { mutableStateOf(false) }
 
     val fabContainerColor by animateColorAsState(
-        targetValue = if (isExpanded) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer,
+        targetValue = if (isExpanded) {
+            MaterialTheme.colorScheme.primary
+        } else {
+            MaterialTheme.colorScheme.secondaryContainer
+        },
         animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
-        label = "fab_container_color"
+        label = "fab_container_color",
     )
     val fabContentColor by animateColorAsState(
-        targetValue = if (isExpanded) MaterialTheme.colorScheme.onPrimary else contentColorFor(MaterialTheme.colorScheme.secondaryContainer),
+        targetValue = if (isExpanded) {
+            MaterialTheme.colorScheme.onPrimary
+        } else {
+            contentColorFor(MaterialTheme.colorScheme.secondaryContainer)
+        },
         animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
-        label = "fab_content_color"
+        label = "fab_content_color",
     )
     val fabCornerRadius by animateDpAsState(
         targetValue = if (isExpanded) 28.dp else 16.dp,
         animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
-        label = "fab_corner_radius"
+        label = "fab_corner_radius",
     )
 
     if (isExpanded) {
@@ -922,28 +964,28 @@ fun ExpandableFab(
                 .background(Color.Transparent)
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
-                    indication = null
-                ) { isExpanded = false }
+                    indication = null,
+                ) { isExpanded = false },
         )
     }
 
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.End,
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         AnimatedVisibility(
             visible = isExpanded,
             enter = expandHorizontally(
-                animationSpec = MaterialTheme.motionScheme.fastEffectsSpec()
+                animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
             ),
             exit = fadeOut(
-                animationSpec = MaterialTheme.motionScheme.fastEffectsSpec()
-            )
+                animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+            ),
         ) {
             Column(
                 horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 ExtendedFloatingActionButton(
                     onClick = {
@@ -952,12 +994,19 @@ fun ExpandableFab(
                     },
                     elevation = FloatingActionButtonDefaults.elevation(0.dp),
                     containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    icon = { Icon(ImageVector.vectorResource(R.drawable.battery_profile_24dp_1f1f1f_fill0_wght400_grad0_opsz24), null) },
+                    icon = {
+                        Icon(
+                            ImageVector.vectorResource(
+                                R.drawable.battery_profile_24dp_1f1f1f_fill0_wght400_grad0_opsz24,
+                            ),
+                            null,
+                        )
+                    },
                     text = {
                         Text(
-                            text = stringResource(R.string.manage_custom_entries)
+                            text = stringResource(R.string.manage_custom_entries),
                         )
-                    }
+                    },
                 )
                 // Root Mode Extended FAB
                 ExtendedFloatingActionButton(
@@ -970,13 +1019,26 @@ fun ExpandableFab(
                         isExpanded = false
                     },
                     elevation = FloatingActionButtonDefaults.elevation(0.dp),
-                    containerColor = if (isRootMode) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer,
-                    icon = { Icon(ImageVector.vectorResource(R.drawable.numbers_24dp_1f1f1f_fill0_wght400_grad0_opsz24), null) },
+                    containerColor = if (isRootMode) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.secondaryContainer
+                    },
+                    icon = {
+                        Icon(
+                            ImageVector.vectorResource(R.drawable.numbers_24dp_1f1f1f_fill0_wght400_grad0_opsz24),
+                            null,
+                        )
+                    },
                     text = {
                         Text(
-                            text = if (isRootMode) stringResource(R.string.disable_root_mode) else stringResource(R.string.enable_root_mode)
+                            text = if (isRootMode) {
+                                stringResource(R.string.disable_root_mode)
+                            } else {
+                                stringResource(R.string.enable_root_mode)
+                            },
                         )
-                    }
+                    },
                 )
             }
         }
@@ -989,15 +1051,16 @@ fun ExpandableFab(
         ) {
             AnimatedContent(
                 targetState = isExpanded,
-                label = "fab_icon_content"
+                label = "fab_icon_content",
             ) { expanded ->
                 Icon(
-                    imageVector = if (expanded) 
-                                    ImageVector.vectorResource(id = R.drawable.close_24dp_1f1f1f_fill0_wght400_grad0_opsz24) 
-                                else 
-                                    ImageVector.vectorResource(id = R.drawable.build_24dp_1f1f1f_fill0_wght400_grad0_opsz24),
+                    imageVector = if (expanded) {
+                        ImageVector.vectorResource(id = R.drawable.close_24dp_1f1f1f_fill0_wght400_grad0_opsz24)
+                    } else {
+                        ImageVector.vectorResource(id = R.drawable.build_24dp_1f1f1f_fill0_wght400_grad0_opsz24)
+                    },
                     contentDescription = if (expanded) "Close menu" else "Open menu",
-                    tint = fabContentColor
+                    tint = fabContentColor,
                 )
             }
         }
@@ -1006,11 +1069,10 @@ fun ExpandableFab(
             if (!hasRoot || !isRootMode) {
                 context.showRootDeniedToast()
                 showMgr = false
-            }
-            else {
+            } else {
                 ManageEntriesDialog(
                     viewModel = batteryInfoViewModel,
-                    onDismiss = { showMgr = false }
+                    onDismiss = { showMgr = false },
                 )
             }
         }

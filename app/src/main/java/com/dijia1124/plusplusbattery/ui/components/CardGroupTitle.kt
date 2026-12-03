@@ -9,6 +9,6 @@ fun CardGroupTitle(text: String) {
     Text(
         text = text,
         color = MaterialTheme.colorScheme.primary,
-        style = MaterialTheme.typography.labelLarge
+        style = MaterialTheme.typography.labelLarge,
     )
 }

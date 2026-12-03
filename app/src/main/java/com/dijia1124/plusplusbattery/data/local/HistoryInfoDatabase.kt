@@ -17,7 +17,7 @@ abstract class HistoryInfoDatabase : RoomDatabase() {
                 val instance = Room.databaseBuilder(
                     context.applicationContext,
                     HistoryInfoDatabase::class.java,
-                    "history_info_database"
+                    "history_info_database",
                 )
                     .fallbackToDestructiveMigration(false)
                     .build()

@@ -1,0 +1,29 @@
+name: Kotlin formatting
+
+on:
+  push:
+    branches: [dev]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kotlin-formatting-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  formatting:
+    name: Kotlin formatting
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: zulu
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Check Kotlin formatting
+        run: ./gradlew spotlessCheck --no-daemon

@@ -20,7 +20,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import com.dijia1124.plusplusbattery.ui.components.CustomSwitch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -38,6 +37,7 @@ import com.dijia1124.plusplusbattery.R
 import com.dijia1124.plusplusbattery.ui.components.AppScaffold
 import com.dijia1124.plusplusbattery.ui.components.CardGroup
 import com.dijia1124.plusplusbattery.ui.components.CardGroupTitle
+import com.dijia1124.plusplusbattery.ui.components.CustomSwitch
 import com.dijia1124.plusplusbattery.vm.BatteryMonitorSettingsViewModel
 
 @Composable
@@ -48,17 +48,14 @@ fun BatteryMonitor(currentTitle: String, navController: NavController, battMonVM
 }
 
 @Composable
-fun BatteryMonitorContent(
-    navController: NavController,
-    battMonVM: BatteryMonitorSettingsViewModel
-) {
+fun BatteryMonitorContent(navController: NavController, battMonVM: BatteryMonitorSettingsViewModel) {
     val scrollState = rememberScrollState()
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 8.dp)
-            .verticalScroll(scrollState)
+            .verticalScroll(scrollState),
     ) {
         CardGroup(
             title = { CardGroupTitle(text = stringResource(R.string.general)) },
@@ -66,16 +63,23 @@ fun BatteryMonitorContent(
                 {
                     ListItem(
                         modifier = Modifier.clickable { navController.navigate("batt_mon_settings") },
-                        headlineContent = { Text(text = stringResource(R.string.battery_monitor_entry_settings_list_item_title), style = MaterialTheme.typography.bodyLarge) },
+                        headlineContent = {
+                            Text(
+                                text = stringResource(R.string.battery_monitor_entry_settings_list_item_title),
+                                style = MaterialTheme.typography.bodyLarge,
+                            )
+                        },
                         leadingContent = {
                             Icon(
-                                painter = painterResource(id = R.drawable.battery_profile_24dp_1f1f1f_fill0_wght400_grad0_opsz24),
+                                painter = painterResource(
+                                    id = R.drawable.battery_profile_24dp_1f1f1f_fill0_wght400_grad0_opsz24,
+                                ),
                                 contentDescription = null,
                             )
-                        }
+                        },
                     )
-                }
-            )
+                },
+            ),
         )
         Spacer(Modifier.height(16.dp))
         CardGroup(
@@ -86,13 +90,15 @@ fun BatteryMonitorContent(
                         headlineContent = { BatteryMonitorSwitch(battMonVM) },
                         leadingContent = {
                             Icon(
-                                painter = painterResource(id = R.drawable.notifications_24dp_1f1f1f_fill0_wght400_grad0_opsz24),
+                                painter = painterResource(
+                                    id = R.drawable.notifications_24dp_1f1f1f_fill0_wght400_grad0_opsz24,
+                                ),
                                 contentDescription = null,
                             )
-                        }
+                        },
                     )
-                }
-            )
+                },
+            ),
         )
         Spacer(Modifier.height(16.dp))
         CardGroup(
@@ -101,13 +107,20 @@ fun BatteryMonitorContent(
                 {
                     ListItem(
                         modifier = Modifier.clickable { navController.navigate("floating_window_settings") },
-                        headlineContent = { Text(text = stringResource(R.string.floating_window_settings_list_item_title), style = MaterialTheme.typography.bodyLarge) },
+                        headlineContent = {
+                            Text(
+                                text = stringResource(R.string.floating_window_settings_list_item_title),
+                                style = MaterialTheme.typography.bodyLarge,
+                            )
+                        },
                         leadingContent = {
                             Icon(
-                                painter = painterResource(id = R.drawable.mobile_gear_24dp_1f1f1f_fill0_wght400_grad0_opsz24),
+                                painter = painterResource(
+                                    id = R.drawable.mobile_gear_24dp_1f1f1f_fill0_wght400_grad0_opsz24,
+                                ),
                                 contentDescription = null,
                             )
-                        }
+                        },
                     )
                 },
                 {
@@ -118,10 +131,10 @@ fun BatteryMonitorContent(
                                 painter = painterResource(id = R.drawable.pip_24dp_1f1f1f_fill0_wght400_grad0_opsz24),
                                 contentDescription = null,
                             )
-                        }
+                        },
                     )
-                }
-            )
+                },
+            ),
         )
         Spacer(Modifier.height(16.dp))
         CardGroup(
@@ -133,7 +146,7 @@ fun BatteryMonitorContent(
                             Text(
                                 text = stringResource(R.string.disable_battery_optimization),
                                 style = MaterialTheme.typography.bodySmall,
-                                modifier = Modifier.padding(vertical = 8.dp)
+                                modifier = Modifier.padding(vertical = 8.dp),
                             )
                         },
                         leadingContent = {
@@ -141,10 +154,10 @@ fun BatteryMonitorContent(
                                 painter = painterResource(id = R.drawable.info_24dp_1f1f1f_fill0_wght400_grad0_opsz24),
                                 contentDescription = null,
                             )
-                        }
+                        },
                     )
-                }
-            )
+                },
+            ),
         )
     }
 }
@@ -155,7 +168,7 @@ fun FloatingWindowSwitch(battMonVM: BatteryMonitorSettingsViewModel) {
     val isFloatingWindowOn by battMonVM.isFloatingWindowOn.collectAsState()
 
     val overlayPermissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.StartActivityForResult()
+        contract = ActivityResultContracts.StartActivityForResult(),
     ) { _ ->
         if (Settings.canDrawOverlays(context)) {
             battMonVM.startFloatingWindow()
@@ -163,15 +176,19 @@ fun FloatingWindowSwitch(battMonVM: BatteryMonitorSettingsViewModel) {
             Toast.makeText(
                 context,
                 context.getString(R.string.overlay_permission_denied),
-                Toast.LENGTH_SHORT
+                Toast.LENGTH_SHORT,
             ).show()
         }
     }
 
     Row(
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text = context.getString(R.string.show_in_floating_window), modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+        Text(
+            text = context.getString(R.string.show_in_floating_window),
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.bodyLarge,
+        )
         CustomSwitch(
             checked = isFloatingWindowOn,
             onCheckedChange = { on ->
@@ -179,7 +196,7 @@ fun FloatingWindowSwitch(battMonVM: BatteryMonitorSettingsViewModel) {
                     if (!Settings.canDrawOverlays(context)) {
                         val intent = Intent(
                             Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                            "package:${context.packageName}".toUri()
+                            "package:${context.packageName}".toUri(),
                         )
                         overlayPermissionLauncher.launch(intent)
                     } else {
@@ -188,7 +205,7 @@ fun FloatingWindowSwitch(battMonVM: BatteryMonitorSettingsViewModel) {
                 } else {
                     battMonVM.stopFloatingWindow()
                 }
-            }
+            },
         )
     }
 }
@@ -199,7 +216,7 @@ fun BatteryMonitorSwitch(battMonVM: BatteryMonitorSettingsViewModel) {
     val isMonitoring by battMonVM.isMonitoring.collectAsState()
 
     val permissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission()
+        contract = ActivityResultContracts.RequestPermission(),
     ) { granted: Boolean ->
         if (granted) {
             battMonVM.startMonitor()
@@ -207,16 +224,20 @@ fun BatteryMonitorSwitch(battMonVM: BatteryMonitorSettingsViewModel) {
             Toast.makeText(
                 context,
                 context.getString(R.string.notification_permission_denied),
-                Toast.LENGTH_SHORT
+                Toast.LENGTH_SHORT,
             ).show()
             battMonVM.stopMonitor()
         }
     }
 
     Row(
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text = context.getString(R.string.show_in_notification_bar), modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+        Text(
+            text = context.getString(R.string.show_in_notification_bar),
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.bodyLarge,
+        )
         CustomSwitch(
             checked = isMonitoring,
             onCheckedChange = { on ->
@@ -225,10 +246,11 @@ fun BatteryMonitorSwitch(battMonVM: BatteryMonitorSettingsViewModel) {
                         when {
                             ContextCompat.checkSelfPermission(
                                 context,
-                                Manifest.permission.POST_NOTIFICATIONS
+                                Manifest.permission.POST_NOTIFICATIONS,
                             ) == PackageManager.PERMISSION_GRANTED -> {
                                 battMonVM.startMonitor()
                             }
+
                             else -> {
                                 permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                             }
@@ -239,7 +261,7 @@ fun BatteryMonitorSwitch(battMonVM: BatteryMonitorSettingsViewModel) {
                 } else {
                     battMonVM.stopMonitor()
                 }
-            }
+            },
         )
     }
 }
