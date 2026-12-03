@@ -59,8 +59,9 @@ fun SettingsContent(
     val showOnDash by batteryVM.showSwitchOnDashboard.collectAsState()
     val context = LocalContext.current
     val scrollState = rememberScrollState()
-    val darkModeEnabled by settingsVM.darkModeEnabled.collectAsState()
-    val followSystemTheme by settingsVM.followSystemTheme.collectAsState()
+    val theme by settingsVM.themeState.collectAsState()
+    val darkModeEnabled = theme.preferences.darkMode
+    val followSystemTheme = theme.preferences.followSystem
     val dailyHistoryEnabled by settingsVM.dailyHistoryEnabled.collectAsState()
     val refreshInterval by settingsVM.refreshInterval.collectAsState()
     val showOplusFields by settingsVM.showOplusFields.collectAsState()

@@ -16,6 +16,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
@@ -25,6 +26,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.compose.ui.res.vectorResource
 import androidx.navigation.NavController
 import com.dijia1124.plusplusbattery.ui.nav.NavRoute
@@ -42,7 +44,6 @@ import com.dijia1124.plusplusbattery.vm.BatteryMonitorSettingsViewModel
 import com.dijia1124.plusplusbattery.vm.FloatingWindowSettingsViewModel
 import com.dijia1124.plusplusbattery.vm.HistoryInfoViewModel
 import com.dijia1124.plusplusbattery.vm.SettingsViewModel
-import com.topjohnwu.superuser.Shell
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -60,15 +61,21 @@ class MainActivity : ComponentActivity() {
     private val batteryLogViewModel: BatteryLogViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        setContent {
-            //        Shell.enableVerboseLogging = true  // Enable verbose logging for debugging
-            Shell.getShell()
+        val app = application as MainApplication
+        splashScreen.setKeepOnScreenCondition { true }
 
-            val useDarkTheme = (application as MainApplication).useDarkTheme
-            PlusPlusBatteryTheme(darkTheme = useDarkTheme) {
+        setContent {
+            val theme by app.themeState.collectAsState()
+            if (!theme.isInitialized) return@setContent
+            PlusPlusBatteryTheme(darkTheme = theme.useDarkTheme) {
+                LaunchedEffect(Unit) {
+                    // Open drawing only after the initialized theme has entered the composition.
+                    splashScreen.setKeepOnScreenCondition { false }
+                }
                 val navController = rememberNavController()
                 val navBackStackEntry by navController.currentBackStackEntryAsState()
                 val currentRoute = navBackStackEntry?.destination?.route
