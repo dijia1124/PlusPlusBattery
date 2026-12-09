@@ -7,7 +7,7 @@ plugins {
     alias(libs.plugins.kotlin.compose) apply false
     alias(libs.plugins.ksp) apply false
     alias(libs.plugins.hilt) apply false
-    id("org.sonarqube") version "6.3.1.5724"
+    id("org.sonarqube") version "7.6.0.18749"
     alias(libs.plugins.spotless)
 }
 
