@@ -12,11 +12,10 @@ class MotoLogParser : LogParser {
     // grab exactly what's inside the braces { ... }
     private val payloadRe = Regex(
         """uevent\s*=\s*\{([^}]*)\}""",
-        RegexOption.IGNORE_CASE
+        RegexOption.IGNORE_CASE,
     )
 
-    override fun matches(line: String): Boolean =
-        payloadRe.containsMatchIn(line)
+    override fun matches(line: String): Boolean = payloadRe.containsMatchIn(line)
 
     override fun parse(line: String): Map<String, String> {
         // pull out the comma-separated payload

@@ -24,14 +24,16 @@ fun BackIcon(navController: NavController) {
                 .size(36.dp)
                 .background(
                     color = MaterialTheme.colorScheme.surface,
-                    shape = CircleShape
+                    shape = CircleShape,
                 ),
-            contentAlignment = Alignment.Center
+            contentAlignment = Alignment.Center,
         ) {
             Icon(
-                imageVector = ImageVector.vectorResource(id = R.drawable.arrow_back_24dp_1f1f1f_fill0_wght400_grad0_opsz24),
+                imageVector = ImageVector.vectorResource(
+                    id = R.drawable.arrow_back_24dp_1f1f1f_fill0_wght400_grad0_opsz24,
+                ),
                 contentDescription = "Back",
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }

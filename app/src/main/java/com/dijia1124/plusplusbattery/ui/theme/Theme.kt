@@ -4,11 +4,11 @@ import android.app.Activity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
-import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.toArgb
@@ -19,13 +19,13 @@ import androidx.core.view.WindowCompat
 private val DarkColorScheme = darkColorScheme(
     primary = RedLightPrimary,
     secondary = RedLightSecondary,
-    tertiary = RedLightTertiary
+    tertiary = RedLightTertiary,
 )
 
 private val LightColorScheme = lightColorScheme(
     primary = RedDarkPrimary,
     secondary = RedDarkSecondary,
-    tertiary = RedDarkTertiary
+    tertiary = RedDarkTertiary,
 
     /* Other default colors to override
     background = Color(0xFFFFFBFE),
@@ -35,7 +35,7 @@ private val LightColorScheme = lightColorScheme(
     onTertiary = Color.White,
     onBackground = Color(0xFF1C1B1F),
     onSurface = Color(0xFF1C1B1F),
-    */
+     */
 )
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -45,7 +45,7 @@ fun PlusPlusBatteryTheme(
     // Dynamic color is available on Android 12+
     dynamicColor: Boolean = true,
     enableStatusBarEffect: Boolean = true,
-    content: @Composable () -> Unit
+    content: @Composable () -> Unit,
 ) {
     val colorScheme = when {
         dynamicColor -> {
@@ -54,6 +54,7 @@ fun PlusPlusBatteryTheme(
         }
 
         darkTheme -> DarkColorScheme
+
         else -> LightColorScheme
     }
 
@@ -73,6 +74,6 @@ fun PlusPlusBatteryTheme(
         colorScheme = colorScheme,
         typography = Typography,
         motionScheme = MotionScheme.expressive(),
-        content = content
+        content = content,
     )
 }

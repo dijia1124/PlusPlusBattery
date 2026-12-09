@@ -35,18 +35,19 @@ fun BatteryMonitorSettings(
     batteryMonVM: BatteryMonitorSettingsViewModel,
     currentTitle: String,
 ) {
-    AppScaffold(currentTitle,
-        navigationIcon = { BackIcon(navController)
+    AppScaffold(
+        currentTitle,
+        navigationIcon = {
+            BackIcon(navController)
         },
     ) {
         BatteryMonitorSettingsContent(batteryMonVM)
     }
 }
+
 @Composable
-fun BatteryMonitorSettingsContent(
-    batteryMonVM: BatteryMonitorSettingsViewModel
-) {
-    val items      by batteryMonVM.availableEntries.collectAsState()
+fun BatteryMonitorSettingsContent(batteryMonVM: BatteryMonitorSettingsViewModel) {
+    val items by batteryMonVM.availableEntries.collectAsState()
     val visibleSet by batteryMonVM.visibleEntries.collectAsState()
     val currentSelection = visibleSet.ifEmpty { items.toSet() }
     val scrollState = rememberScrollState()
@@ -54,9 +55,9 @@ fun BatteryMonitorSettingsContent(
     Column(
         Modifier
             .padding(horizontal = 8.dp)
-            .verticalScroll(scrollState)
+            .verticalScroll(scrollState),
     ) {
-        Row (modifier = Modifier.padding(horizontal = 16.dp)) {
+        Row(modifier = Modifier.padding(horizontal = 16.dp)) {
             Text(stringResource(R.string.please_select_the_entries_you_want_to_show_in_the_battery_monitor))
         }
         Spacer(Modifier.height(8.dp))
@@ -76,7 +77,7 @@ fun BatteryMonitorSettingsContent(
                 modifier = Modifier.fillMaxWidth(),
                 shape = getListItemShape(index, items.size),
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface
+                    containerColor = MaterialTheme.colorScheme.surface,
                 ),
             ) {
                 Row(
@@ -84,11 +85,11 @@ fun BatteryMonitorSettingsContent(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable { onCheckedChange(!checked) }
-                        .padding(horizontal = 8.dp, vertical = 4.dp)
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
                 ) {
                     Checkbox(
                         checked = checked,
-                        onCheckedChange = onCheckedChange
+                        onCheckedChange = onCheckedChange,
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(text = stringResource(entry.titleRes))
@@ -97,6 +98,5 @@ fun BatteryMonitorSettingsContent(
             Spacer(Modifier.height(2.dp))
         }
         Spacer(Modifier.height(20.dp))
-
     }
 }

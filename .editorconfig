@@ -1,0 +1,31 @@
+root = true
+
+[*.{kt,kts}]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 4
+insert_final_newline = true
+trim_trailing_whitespace = true
+max_line_length = 120
+
+# Kotlin's official conventions, with explicit project choices below.
+ktlint_code_style = intellij_idea
+ij_kotlin_code_style_defaults = KOTLIN_OFFICIAL
+ij_kotlin_continuation_indent_size = 4
+ij_kotlin_imports_layout = *
+# An explicit empty list also rejects ktlint's default java.util.* exception.
+ij_kotlin_packages_to_use_import_on_demand =
+ij_kotlin_name_count_to_use_star_import = 2147483647
+ij_kotlin_name_count_to_use_star_import_for_members = 2147483647
+ij_kotlin_allow_trailing_comma = true
+ij_kotlin_allow_trailing_comma_on_call_site = true
+ktlint_function_naming_ignore_when_annotated_with = Composable
+# Naming changes are reviewed separately from automatic formatting.
+ktlint_standard_property-naming = disabled
+ktlint_standard_backing-property-naming = disabled
+ktlint_standard_function-signature = enabled
+# Preserve existing block and expression bodies in format-only changes.
+ktlint_standard_function-expression-body = disabled
+# Avoid changing call parsing when an existing trailing lambda starts on a new line.
+ktlint_standard_unnecessary-parentheses-before-trailing-lambda = disabled

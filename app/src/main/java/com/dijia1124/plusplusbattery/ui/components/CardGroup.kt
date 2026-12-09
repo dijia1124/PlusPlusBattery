@@ -15,10 +15,10 @@ import androidx.compose.ui.unit.dp
 fun CardGroup(
     modifier: Modifier = Modifier,
     title: (@Composable () -> Unit)? = null,
-    content: List<@Composable () -> Unit>
+    content: List<@Composable () -> Unit>,
 ) {
     Column(
-        modifier = modifier
+        modifier = modifier,
     ) {
         title?.let {
             Box(modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) {
@@ -30,7 +30,7 @@ fun CardGroup(
                 Box(
                     modifier = Modifier
                         .clip(getListItemShape(index, content.size))
-                        .background(MaterialTheme.colorScheme.surface)
+                        .background(MaterialTheme.colorScheme.surface),
                 ) {
                     item()
                 }

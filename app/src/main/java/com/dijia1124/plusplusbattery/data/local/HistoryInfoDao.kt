@@ -13,14 +13,19 @@ import kotlinx.coroutines.flow.Flow
 interface HistoryInfoDao {
     @Query("SELECT * FROM HistoryInfo")
     fun getAllHistoryInfos(): Flow<List<HistoryInfo>>
+
     @Insert(onConflict = OnConflictStrategy.Companion.IGNORE)
     suspend fun insertHistoryInfo(subject: HistoryInfo)
+
     @Update
     suspend fun updateHistoryInfo(subject: HistoryInfo)
+
     @Delete
     suspend fun deleteHistoryInfo(subject: HistoryInfo)
+
     @Query("SELECT EXISTS(SELECT 1 FROM HistoryInfo WHERE dateString = :dateString LIMIT 1)")
     suspend fun existsHistoryInfo(dateString: String): Boolean
+
     @Query("SELECT * FROM historyinfo WHERE dateString = :dateString LIMIT 1")
     suspend fun getHistoryInfoByDate(dateString: String): HistoryInfo?
 

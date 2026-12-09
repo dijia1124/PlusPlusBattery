@@ -11,6 +11,5 @@ interface LogParser {
     fun matches(line: String): Boolean
 
     /** extract key→value map */
-    fun parse(line: String): Map<String,String>
+    fun parse(line: String): Map<String, String>
 }
-

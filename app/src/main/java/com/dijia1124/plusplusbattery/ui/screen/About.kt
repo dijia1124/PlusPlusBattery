@@ -17,13 +17,15 @@ import com.dijia1124.plusplusbattery.R
 import com.dijia1124.plusplusbattery.ui.components.AppScaffold
 import com.dijia1124.plusplusbattery.ui.components.BackIcon
 
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun About(currentTitle: String, navController: NavController) {
-    AppScaffold(currentTitle,
-        navigationIcon = { BackIcon(navController)
-        },) {
+    AppScaffold(
+        currentTitle,
+        navigationIcon = {
+            BackIcon(navController)
+        },
+    ) {
         AboutScreen()
     }
 }
@@ -37,7 +39,7 @@ fun AboutScreen() {
         modifier = Modifier
             .fillMaxSize()
             .padding(horizontal = 16.dp)
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(rememberScrollState()),
     ) {
         Text(stringResource(R.string.version, versionName.toString()))
         Text(stringResource(R.string.instructions_content).trimIndent())
