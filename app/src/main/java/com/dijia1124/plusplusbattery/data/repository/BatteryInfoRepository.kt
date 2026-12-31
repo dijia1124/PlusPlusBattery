@@ -33,6 +33,7 @@ import com.dijia1124.plusplusbattery.data.util.readTermCoeff
 import com.dijia1124.plusplusbattery.data.util.safeRootReadInt
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.IOException
+import java.io.InputStream
 import javax.inject.Inject
 import kotlin.collections.map
 import kotlin.math.pow
@@ -419,13 +420,7 @@ class BatteryInfoRepository @Inject constructor(@param:ApplicationContext privat
     }
 
     suspend fun importFromUri(ctx: Context, uri: Uri) = withContext(Dispatchers.IO) {
-        val jsonText = ctx.contentResolver.openInputStream(uri)
-            ?.bufferedReader()
-            ?.readText()
-            ?: throw IOException("Cannot read JSON")
-
-        val incoming = Json.decodeFromString<List<CustomEntry>>(jsonText)
-
+        val incoming = readImportedEntries(ctx.contentResolver.openInputStream(uri))
         mergeAndSave(incoming)
     }
 
@@ -451,9 +446,8 @@ class BatteryInfoRepository @Inject constructor(@param:ApplicationContext privat
     private fun resolveTitle(ctx: Context, key: String): String = titleResMap[key]?.let(ctx::getString) ?: key
 
     suspend fun importPreset(ctx: Context, name: String) = withContext(Dispatchers.IO) {
-        val json = ctx.assets.open("profiles/$name.json").bufferedReader().readText()
-        val list = Json.decodeFromString<List<CustomEntry>>(json)
-        mergeAndSave(list)
+        val incoming = readImportedEntries(ctx.assets.open("profiles/$name.json"))
+        mergeAndSave(incoming)
     }
 
     suspend fun getAvailableBatteryInfo(isRoot: Boolean, showOplus: Boolean): List<BatteryInfo> {
@@ -470,4 +464,10 @@ class BatteryInfoRepository @Inject constructor(@param:ApplicationContext privat
             infoList
         }
     }
+}
+
+internal fun readImportedEntries(stream: InputStream?): List<CustomEntry> {
+    if (stream == null) throw IOException("Cannot read JSON")
+    val json = stream.bufferedReader().use { it.readText() }
+    return Json.decodeFromString<List<CustomEntry>>(json)
 }

@@ -1,7 +1,5 @@
 package com.dijia1124.plusplusbattery.data.parser
 
-import android.util.Log
-
 /**
  * Fallback parser for any line with key=value segments (after a colon).
  */
@@ -13,7 +11,6 @@ class FallbackLogParser : LogParser {
     }
 
     override fun parse(line: String): Map<String, String> {
-        Log.d("FallbackLogParser", "Parsing line")
         // get text after last colon
         val payload = line.substringAfterLast(':').trim()
         return payload

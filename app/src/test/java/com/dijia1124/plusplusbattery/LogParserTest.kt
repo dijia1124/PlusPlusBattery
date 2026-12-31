@@ -6,7 +6,9 @@ import com.dijia1124.plusplusbattery.data.parser.MotoLogParser
 import com.dijia1124.plusplusbattery.data.parser.OPlusLogParser
 import com.dijia1124.plusplusbattery.data.parser.XiaomiLogParser
 import java.nio.file.Files
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.MethodSource
 
@@ -36,13 +38,16 @@ class LogParserTest {
                 resource = "logcats/xiaomi_sample",
                 keyToAssert = "batteryLevel",
             ),
-//            Sample(
-//                name = "Fallback",
-//                parser = FallbackLogParser(),
-//                resource = "logs/fallback_sample.log",
-//                keyToAssert = "voltage_now"
-//            )
         )
+    }
+
+    @Test
+    fun parseFallbackLine() {
+        val parser = FallbackLogParser()
+        val line = "Battery: voltage_now=4100000, capacity=85"
+
+        assertTrue(parser.matches(line))
+        assertEquals(mapOf("voltage_now" to "4100000", "capacity" to "85"), parser.parse(line))
     }
 
     @ParameterizedTest(name = "{0} sample should be parsed")
